@@ -1,5 +1,5 @@
 """
-app.py - AI Skill Roadmap Generator (Streamlit UI)
+app.py - AI Skill Roadmap Generator (Streamlit UI - 3D Interactive Edition)
 
 Run with:  streamlit run app.py
 """
@@ -23,253 +23,358 @@ from utils import (
     validate_inputs,
 )
 
-st.set_page_config(page_title="SkillNova AI | Classic Learning Atlas", page_icon="🧭", layout="wide")
+st.set_page_config(page_title="SkillNova AI | 3D Learning Atlas", page_icon="🧭", layout="wide")
 
-# ----------------------------- Classic Luxury CSS ----------------------
 CUSTOM_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg: #0a0d14;
-  --surface: rgba(18, 23, 36, 0.84);
-  --surface-elevated: rgba(24, 31, 48, 0.92);
-  --line: rgba(216, 179, 106, 0.22);
-  --line-strong: rgba(216, 179, 106, 0.45);
-  --ink: #f4f1ea;
-  --muted: #a8b0c2;
-  --gold: #d8b36a;
-  --gold-bright: #f0d59c;
-  --emerald: #6ee7b7;
+  --bg: #070912;
+  --surface: rgba(15, 20, 36, 0.72);
+  --surface-strong: rgba(20, 26, 46, 0.88);
+  --line: rgba(216, 179, 106, 0.24);
+  --line-glow: rgba(167, 139, 250, 0.55);
+  --ink: #f8f5ee;
+  --muted: #a6b0c7;
+  --gold: #e2be78;
+  --violet: #a78bfa;
+  --cyan: #38bdf8;
 }
 
+/* ---------------- Animated Aurora Mesh Background ---------------- */
 .stApp {
-  background:
-    radial-gradient(950px circle at 12% 8%, rgba(216, 179, 106, 0.12), transparent 46%),
-    radial-gradient(880px circle at 88% 18%, rgba(110, 231, 183, 0.06), transparent 48%),
-    linear-gradient(180deg, #090c12 0%, #0d111b 55%, #090c12 100%);
+  background: var(--bg);
   color: var(--ink);
   font-family: 'Plus Jakarta Sans', sans-serif;
   overflow-x: hidden;
 }
 
-/* Subtle classic orbital nodes (zero petals) */
-.atlas-field {
+.aurora-bg {
   position: fixed;
-  inset: 0;
-  pointer-events: none;
+  inset: -25%;
   z-index: 0;
-  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(139, 92, 246, 0.22), transparent 36%),
+    radial-gradient(circle at 80% 22%, rgba(226, 190, 120, 0.16), transparent 34%),
+    radial-gradient(circle at 55% 78%, rgba(56, 189, 248, 0.15), transparent 38%),
+    radial-gradient(circle at 18% 82%, rgba(236, 72, 153, 0.11), transparent 32%);
+  filter: blur(48px);
+  animation: auroraShift 20s ease-in-out infinite alternate;
 }
-.atlas-node {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(240, 213, 156, 0.7) 0%, rgba(216, 179, 106, 0.12) 55%, transparent 75%);
-  animation: driftNode var(--dur, 24s) ease-in-out var(--delay, 0s) infinite alternate;
-}
-@keyframes driftNode {
-  0% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0.18; }
-  50% { opacity: var(--peak, 0.36); }
-  100% { transform: translate3d(var(--dx, 24px), var(--dy, -36px), 0) scale(1.15); opacity: 0.2; }
+@keyframes auroraShift {
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  50% { transform: translate3d(-4%, 3%, 0) scale(1.08) rotate(3deg); }
+  100% { transform: translate3d(4%, -3%, 0) scale(1.04) rotate(-3deg); }
 }
 
+/* Subtle 3D Grid Floor Horizon */
+.grid-floor {
+  position: fixed;
+  left: -50%;
+  right: -50%;
+  bottom: -18vh;
+  height: 55vh;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(226, 190, 120, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 139, 250, 0.08) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(700px) rotateX(68deg);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 82%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 82%);
+  animation: gridScroll 14s linear infinite;
+}
+@keyframes gridScroll {
+  from { background-position: 0 0; }
+  to { background-position: 0 64px; }
+}
+
+/* Floating 3D Geometric Prisms (Zero Petals) */
+.prism-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  perspective: 1200px;
+  overflow: hidden;
+}
+.prism-3d {
+  position: absolute;
+  border: 1px solid rgba(226, 190, 120, 0.28);
+  background: linear-gradient(135deg, rgba(226, 190, 120, 0.08), rgba(167, 139, 250, 0.05));
+  box-shadow: 0 0 24px rgba(167, 139, 250, 0.14);
+  transform-style: preserve-3d;
+  animation: floatPrism var(--dur, 18s) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes floatPrism {
+  0% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg); opacity: 0.22; }
+  50% { transform: translate3d(var(--dx, 24px), var(--dy, -40px), 60px) rotateX(180deg) rotateY(140deg) rotateZ(45deg); opacity: 0.55; }
+  100% { transform: translate3d(0, 0, 0) rotateX(360deg) rotateY(280deg) rotateZ(90deg); opacity: 0.22; }
+}
+
+/* ---------------- Main Container ---------------- */
 .block-container {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   max-width: 1140px;
   padding-top: 1.5rem;
-  padding-bottom: 3.2rem;
+  padding-bottom: 3.5rem;
 }
 
 #MainMenu, footer { visibility: hidden; }
 header[data-testid="stHeader"] { background: transparent; }
 
-/* Classic Editorial Hero */
-.classic-hero {
+/* ---------------- 3D Hero with Gyroscope ---------------- */
+.hero-scene {
+  perspective: 1500px;
+  margin-bottom: 1.7rem;
+}
+.hero-card {
   position: relative;
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  align-items: center;
+  gap: 1.5rem;
   overflow: hidden;
   padding: 2.6rem 2.8rem;
-  border-radius: 24px;
-  margin-bottom: 1.6rem;
-  background:
-    linear-gradient(135deg, rgba(19, 25, 40, 0.96) 0%, rgba(29, 36, 54, 0.94) 60%, rgba(42, 37, 29, 0.92) 100%);
+  border-radius: 26px;
+  background: linear-gradient(135deg, rgba(16, 21, 38, 0.90) 0%, rgba(27, 24, 54, 0.86) 55%, rgba(36, 30, 32, 0.88) 100%);
   border: 1px solid var(--line);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(240, 213, 156, 0.22);
-  transition: transform 0.3s ease, border-color 0.3s ease;
+    0 30px 70px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.45s ease;
 }
-.classic-hero:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
+.hero-card:hover {
+  transform: rotateX(3deg) rotateY(-3deg) translateY(-4px);
+  border-color: var(--line-glow);
+  box-shadow:
+    0 40px 85px rgba(0, 0, 0, 0.65),
+    0 0 40px rgba(167, 139, 250, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
-.classic-ring {
-  position: absolute;
-  width: 340px;
-  height: 340px;
-  border-radius: 50%;
-  border: 1px solid rgba(216, 179, 106, 0.16);
-  right: -95px;
-  top: -135px;
-  animation: slowOrbit 28s linear infinite;
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  transform: translateZ(28px);
 }
-.classic-ring::after {
-  content: "";
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--gold-bright);
-  box-shadow: 0 0 18px var(--gold-bright);
-  top: 48px;
-  left: 48px;
-}
-@keyframes slowOrbit {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
 .kicker-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   font-size: 0.72rem;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   font-weight: 700;
   color: var(--gold);
-  border: 1px solid var(--line);
-  background: rgba(216, 179, 106, 0.08);
-  padding: 0.35rem 0.8rem;
+  border: 1px solid rgba(226, 190, 120, 0.34);
+  background: rgba(226, 190, 120, 0.08);
+  padding: 0.36rem 0.88rem;
   border-radius: 999px;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.95rem;
 }
-
-.classic-hero h1 {
+.hero-card h1 {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(2.5rem, 5vw, 3.85rem);
+  font-size: clamp(2.65rem, 5.2vw, 4rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.02;
   margin: 0;
   color: var(--ink);
 }
-.classic-hero h1 span {
-  color: var(--gold-bright);
+.hero-card h1 span {
+  background: linear-gradient(120deg, #f5dca4 0%, #c4b5fd 55%, #7dd3fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   font-style: italic;
 }
-.classic-hero p {
+.hero-card p {
   margin: 0.9rem 0 0;
-  max-width: 640px;
+  max-width: 580px;
   color: var(--muted);
   font-size: 1rem;
   line-height: 1.68;
 }
-
-.hero-meta-row {
+.hero-badges {
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
-  margin-top: 1.35rem;
+  margin-top: 1.4rem;
 }
 .hero-chip {
   font-size: 0.78rem;
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  padding: 0.38rem 0.8rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0.4rem 0.85rem;
   border-radius: 10px;
+  backdrop-filter: blur(8px);
 }
 
-/* Section headers */
+/* 3D Gyroscope Visual */
+.gyro-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 220px;
+  perspective: 900px;
+  transform: translateZ(42px);
+}
+.gyro {
+  position: relative;
+  width: 175px;
+  height: 175px;
+  transform-style: preserve-3d;
+  animation: gyroFloat 5s ease-in-out infinite;
+}
+@keyframes gyroFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+.gyro-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transform-style: preserve-3d;
+}
+.gyro-ring.r1 {
+  border-color: rgba(226, 190, 120, 0.65);
+  box-shadow: 0 0 18px rgba(226, 190, 120, 0.28);
+  animation: spin1 8s linear infinite;
+}
+.gyro-ring.r2 {
+  inset: 16px;
+  border-color: rgba(167, 139, 250, 0.72);
+  box-shadow: 0 0 20px rgba(167, 139, 250, 0.32);
+  animation: spin2 10s linear infinite;
+}
+.gyro-ring.r3 {
+  inset: 34px;
+  border-color: rgba(56, 189, 248, 0.72);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.3);
+  animation: spin3 6.5s linear infinite;
+}
+.gyro-core {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  top: 50%;
+  left: 50%;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff, #f5dca4 42%, #8b5cf6 90%);
+  box-shadow: 0 0 32px rgba(226, 190, 120, 0.85), 0 0 65px rgba(139, 92, 246, 0.55);
+  animation: pulseCore 3s ease-in-out infinite;
+}
+@keyframes spin1 { from { transform: rotateX(68deg) rotateY(15deg) rotateZ(0deg); } to { transform: rotateX(68deg) rotateY(15deg) rotateZ(360deg); } }
+@keyframes spin2 { from { transform: rotateX(20deg) rotateY(72deg) rotateZ(0deg); } to { transform: rotateX(20deg) rotateY(72deg) rotateZ(360deg); } }
+@keyframes spin3 { from { transform: rotateX(45deg) rotateY(-45deg) rotateZ(360deg); } to { transform: rotateX(45deg) rotateY(-45deg) rotateZ(0deg); } }
+@keyframes pulseCore { 0%, 100% { transform: scale(0.92); } 50% { transform: scale(1.16); } }
+
+/* ---------------- Section Titles ---------------- */
 .sec-eyebrow {
   font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   color: var(--gold);
   font-weight: 700;
   margin-bottom: 0.25rem;
 }
 .sec-title {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 2rem;
+  font-size: 2.05rem;
   font-weight: 700;
   color: var(--ink);
-  line-height: 1.1;
+  line-height: 1.08;
   margin: 0 0 0.3rem;
 }
 .sec-sub {
   color: var(--muted);
-  font-size: 0.92rem;
-  margin-bottom: 1.1rem;
+  font-size: 0.93rem;
+  margin-bottom: 1.15rem;
 }
 
-/* Cards & Form */
+/* ---------------- 3D Interactive Glass Cards ---------------- */
 div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {
   background: var(--surface) !important;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--line) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
-  transition: transform 0.22s ease, border-color 0.22s ease;
+  border-radius: 22px !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
 }
 div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong) !important;
+  transform: perspective(1000px) translateY(-5px) rotateX(1.5deg);
+  border-color: var(--line-glow) !important;
+  box-shadow: 0 26px 52px rgba(0, 0, 0, 0.46), 0 0 26px rgba(167, 139, 250, 0.14);
 }
 
 .stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"] > div {
   border-radius: 12px !important;
-  background: rgba(10, 13, 20, 0.82) !important;
+  background: rgba(8, 11, 20, 0.84) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   color: var(--ink) !important;
   min-height: 46px;
 }
 .stTextInput input:focus, .stNumberInput input:focus {
   border-color: var(--gold) !important;
-  box-shadow: 0 0 0 1px var(--gold) !important;
+  box-shadow: 0 0 0 1px var(--gold), 0 0 16px rgba(226, 190, 120, 0.22) !important;
 }
 .stTextInput label, .stSelectbox label, .stNumberInput label {
   font-weight: 600 !important;
   color: var(--ink) !important;
-  font-size: 0.88rem !important;
 }
 
+/* Shimmer Primary Button */
 .stButton button[kind="primary"], .stFormSubmitButton button {
-  border: 1px solid rgba(240, 213, 156, 0.35) !important;
-  border-radius: 12px !important;
-  background: linear-gradient(110deg, #c69c4e 0%, #e5c687 55%, #c69c4e 100%) !important;
-  background-size: 200% auto !important;
-  color: #0b0e16 !important;
+  border: 1px solid rgba(245, 220, 164, 0.4) !important;
+  border-radius: 13px !important;
+  background: linear-gradient(110deg, #b88b3d 0%, #f0d59c 35%, #a78bfa 70%, #b88b3d 100%) !important;
+  background-size: 240% auto !important;
+  color: #090c14 !important;
   font-weight: 800 !important;
   letter-spacing: 0.02em;
-  min-height: 48px;
-  transition: background-position 0.35s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  min-height: 49px;
+  box-shadow: 0 12px 28px rgba(167, 139, 250, 0.25);
+  transition: background-position 0.45s ease, transform 0.22s ease, box-shadow 0.22s ease;
 }
 .stButton button[kind="primary"]:hover, .stFormSubmitButton button:hover {
   background-position: right center !important;
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(216, 179, 106, 0.28);
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 18px 36px rgba(226, 190, 120, 0.34);
 }
 
+/* 3D Metric Cards */
 [data-testid="stMetric"] {
-  background: var(--surface-elevated);
+  background: var(--surface-strong);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 1.05rem 1.2rem;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  transition: transform 0.26s ease, border-color 0.26s ease;
+}
+[data-testid="stMetric"]:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
 }
 [data-testid="stMetricLabel"] { color: var(--muted) !important; font-weight: 600; }
 [data-testid="stMetricValue"] {
   font-family: 'Cormorant Garamond', Georgia, serif !important;
-  font-size: 2.1rem !important;
-  color: var(--gold-bright) !important;
+  font-size: 2.2rem !important;
+  color: var(--gold) !important;
 }
 
 div[data-testid="stExpander"] {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 15px;
 }
 
 .stTabs [data-baseweb="tab-list"] {
@@ -282,14 +387,14 @@ div[data-testid="stExpander"] {
   padding: 12px 18px;
 }
 .stTabs [aria-selected="true"] {
-  color: var(--gold-bright) !important;
+  color: var(--gold) !important;
 }
 
 .badge {
   display: inline-block;
-  background: rgba(216, 179, 106, 0.12);
-  border: 1px solid rgba(216, 179, 106, 0.28);
-  color: var(--gold-bright);
+  background: rgba(167, 139, 250, 0.14);
+  border: 1px solid rgba(167, 139, 250, 0.34);
+  color: #ddd6fe;
   border-radius: 999px;
   padding: 0.16rem 0.65rem;
   font-size: 0.75rem;
@@ -305,45 +410,65 @@ div[data-testid="stExpander"] {
   margin-top: 2.8rem;
 }
 
-@media(max-width:700px) {
-  .block-container { padding: 0.9rem 0.95rem 2.2rem; }
-  .classic-hero { padding: 1.75rem 1.35rem; border-radius: 18px; }
+@media(max-width: 820px) {
+  .hero-card { grid-template-columns: 1fr; padding: 1.8rem 1.4rem; }
+  .gyro-wrap { height: 155px; }
+  .gyro { width: 130px; height: 130px; }
 }
 </style>
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 
-def render_atlas_field() -> None:
-    """Subtle ambient gold nodes behind the app."""
-    nodes = [
-        ("9%", "16%", "18px", "22s", "0s", "24px", "-28px", "0.32"),
-        ("86%", "22%", "26px", "26s", "-5s", "-26px", "24px", "0.24"),
-        ("20%", "78%", "14px", "20s", "-8s", "30px", "-20px", "0.35"),
-        ("78%", "74%", "22px", "25s", "-3s", "-20px", "-32px", "0.26"),
-        ("52%", "12%", "12px", "21s", "-11s", "18px", "22px", "0.28"),
+def render_background_layers() -> None:
+    """Aurora mesh, perspective grid floor, and 3D floating prisms."""
+    prisms = [
+        ("7%", "18%", "22px", "19s", "0s", "28px", "-36px"),
+        ("88%", "20%", "30px", "23s", "-4s", "-30px", "32px"),
+        ("16%", "74%", "18px", "17s", "-7s", "34px", "-28px"),
+        ("82%", "76%", "26px", "21s", "-2s", "-24px", "-38px"),
+        ("48%", "12%", "16px", "20s", "-9s", "20px", "24px"),
+        ("62%", "84%", "14px", "18s", "-5s", "-18px", "-26px"),
     ]
-    markup = "".join(
-        f'<span class="atlas-node" style="left:{l};top:{t};width:{s};height:{s};--dur:{d};--delay:{dl};--dx:{dx};--dy:{dy};--peak:{pk};"></span>'
-        for l, t, s, d, dl, dx, dy, pk in nodes
+    prism_html = "".join(
+        f'<span class="prism-3d" style="left:{l};top:{t};width:{s};height:{s};--dur:{d};--delay:{dl};--dx:{dx};--dy:{dy};"></span>'
+        for l, t, s, d, dl, dx, dy in prisms
     )
-    st.markdown(f'<div class="atlas-field">{markup}</div>', unsafe_allow_html=True)
+    st.markdown(
+        f"""
+        <div class="aurora-bg"></div>
+        <div class="grid-floor"></div>
+        <div class="prism-layer">{prism_html}</div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_header() -> None:
     st.markdown(
         """
-        <section class="classic-hero">
-          <div class="classic-ring"></div>
-          <div class="kicker-pill">✦ Classic Edition · Personal Learning Atlas</div>
-          <h1>SkillNova <span>AI</span></h1>
-          <p>Structured, milestone-driven learning roadmaps tailored to your pace, current level, and weekly study hours—complete with curated resources, projects, and progress tracking.</p>
-          <div class="hero-meta-row">
-            <span class="hero-chip">Phased Weekly Plans</span>
-            <span class="hero-chip">Capstone &amp; Mini Projects</span>
-            <span class="hero-chip">Markdown Export</span>
-          </div>
-        </section>
+        <div class="hero-scene">
+          <section class="hero-card">
+            <div class="hero-copy">
+              <div class="kicker-pill">✦ Interactive 3D Edition · Learning Atlas</div>
+              <h1>SkillNova <span>AI</span></h1>
+              <p>Transform any ambition into an actionable, milestone-driven curriculum shaped around your current level, timeline, and daily focus.</p>
+              <div class="hero-badges">
+                <span class="hero-chip">3D Orbital Interface</span>
+                <span class="hero-chip">Phased Weekly Plans</span>
+                <span class="hero-chip">Markdown Export</span>
+              </div>
+            </div>
+            <div class="gyro-wrap" aria-hidden="true">
+              <div class="gyro">
+                <div class="gyro-ring r1"></div>
+                <div class="gyro-ring r2"></div>
+                <div class="gyro-ring r3"></div>
+                <div class="gyro-core"></div>
+              </div>
+            </div>
+          </section>
+        </div>
         """,
         unsafe_allow_html=True,
     )
@@ -353,7 +478,7 @@ def render_goal_builder():
     st.markdown(
         '<div class="sec-eyebrow">Goal Architect</div>'
         '<div class="sec-title">Design your learning path</div>'
-        '<div class="sec-sub">Enter a skill and schedule to generate a structured curriculum.</div>',
+        '<div class="sec-sub">Define your target skill and pace to generate a structured roadmap.</div>',
         unsafe_allow_html=True,
     )
     with st.form("roadmap_form"):
@@ -369,7 +494,7 @@ def render_goal_builder():
         with c2:
             unit = st.selectbox("Duration unit", ["Weeks", "Months"])
             hours = st.number_input("Daily study hours", min_value=0.5, max_value=12.0, value=2.0, step=0.5)
-        submitted = st.form_submit_button("Generate Classic Roadmap  →", use_container_width=True, type="primary")
+        submitted = st.form_submit_button("Generate 3D Learning Roadmap  →", use_container_width=True, type="primary")
     return submitted, skill, level, int(duration), unit, float(hours)
 
 
@@ -479,8 +604,8 @@ def render_welcome() -> None:
     with st.container(border=True):
         st.markdown("### Getting Started")
         st.markdown(
-            "1. Choose your target skill, current level, and study pace above.\n"
-            "2. Click **Generate Classic Roadmap** to build your phased plan.\n"
+            "1. Enter your target skill, current level, and study schedule above.\n"
+            "2. Click **Generate 3D Learning Roadmap** to build your phased plan.\n"
             "3. Track tasks inside the **Roadmap** tab and export anytime as Markdown."
         )
 
@@ -489,7 +614,7 @@ def render_footer() -> None:
     st.markdown(
         """
         <div class="classic-footer">
-          SkillNova AI · Classic Edition · Powered by Streamlit &amp; Groq
+          SkillNova AI · 3D Interactive Edition · Powered by Streamlit &amp; Groq
         </div>
         """,
         unsafe_allow_html=True,
@@ -503,7 +628,7 @@ def handle_submit(skill: str, level: str, duration: int, unit: str, hours: float
             st.error(err)
         return
     try:
-        with st.spinner("Crafting your classic learning roadmap..."):
+        with st.spinner("Crafting your learning roadmap..."):
             roadmap = generate_roadmap(skill.strip(), level, weeks, hours)
     except RoadmapError as exc:
         st.error(str(exc))
@@ -519,7 +644,7 @@ def handle_submit(skill: str, level: str, duration: int, unit: str, hours: float
 
 
 def main() -> None:
-    render_atlas_field()
+    render_background_layers()
     render_header()
 
     submitted, skill, level, duration, unit, hours = render_goal_builder()
