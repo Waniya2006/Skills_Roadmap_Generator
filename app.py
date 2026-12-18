@@ -1,5 +1,5 @@
 """
-app.py - AI Skill Roadmap Generator (Streamlit UI - 3D Interactive Edition)
+app.py - AI Skill Roadmap Generator (Streamlit UI)
 
 Run with:  streamlit run app.py
 """
@@ -23,7 +23,7 @@ from utils import (
     validate_inputs,
 )
 
-st.set_page_config(page_title="SkillNova AI | 3D Learning Atlas", page_icon="🧭", layout="wide")
+st.set_page_config(page_title="SkillNova AI | Learning Atlas", page_icon="🧭", layout="wide")
 
 CUSTOM_CSS = """
 <style>
@@ -31,10 +31,10 @@ CUSTOM_CSS = """
 
 :root {
   --bg: #070912;
-  --surface: rgba(15, 20, 36, 0.72);
-  --surface-strong: rgba(20, 26, 46, 0.88);
+  --surface: rgba(15, 20, 36, 0.74);
+  --surface-strong: rgba(20, 26, 46, 0.90);
   --line: rgba(216, 179, 106, 0.24);
-  --line-glow: rgba(167, 139, 250, 0.55);
+  --line-glow: rgba(167, 139, 250, 0.52);
   --ink: #f8f5ee;
   --muted: #a6b0c7;
   --gold: #e2be78;
@@ -83,9 +83,9 @@ CUSTOM_CSS = """
     linear-gradient(to bottom, rgba(167, 139, 250, 0.08) 1px, transparent 1px);
   background-size: 64px 64px;
   transform: perspective(700px) rotateX(68deg);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 82%);
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 82%);
-  animation: gridScroll 14s linear infinite;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 82%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 82%);
+  animation: gridScroll 16s linear infinite;
 }
 @keyframes gridScroll {
   from { background-position: 0 0; }
@@ -103,16 +103,16 @@ CUSTOM_CSS = """
 }
 .prism-3d {
   position: absolute;
-  border: 1px solid rgba(226, 190, 120, 0.28);
-  background: linear-gradient(135deg, rgba(226, 190, 120, 0.08), rgba(167, 139, 250, 0.05));
-  box-shadow: 0 0 24px rgba(167, 139, 250, 0.14);
+  border: 1px solid rgba(226, 190, 120, 0.25);
+  background: linear-gradient(135deg, rgba(226, 190, 120, 0.07), rgba(167, 139, 250, 0.05));
+  box-shadow: 0 0 22px rgba(167, 139, 250, 0.12);
   transform-style: preserve-3d;
-  animation: floatPrism var(--dur, 18s) ease-in-out var(--delay, 0s) infinite;
+  animation: floatPrism var(--dur, 20s) ease-in-out var(--delay, 0s) infinite;
 }
 @keyframes floatPrism {
-  0% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg); opacity: 0.22; }
-  50% { transform: translate3d(var(--dx, 24px), var(--dy, -40px), 60px) rotateX(180deg) rotateY(140deg) rotateZ(45deg); opacity: 0.55; }
-  100% { transform: translate3d(0, 0, 0) rotateX(360deg) rotateY(280deg) rotateZ(90deg); opacity: 0.22; }
+  0% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg); opacity: 0.2; }
+  50% { transform: translate3d(var(--dx, 24px), var(--dy, -36px), 50px) rotateX(180deg) rotateY(140deg) rotateZ(45deg); opacity: 0.48; }
+  100% { transform: translate3d(0, 0, 0) rotateX(360deg) rotateY(280deg) rotateZ(90deg); opacity: 0.2; }
 }
 
 /* ---------------- Main Container ---------------- */
@@ -127,7 +127,7 @@ CUSTOM_CSS = """
 #MainMenu, footer { visibility: hidden; }
 header[data-testid="stHeader"] { background: transparent; }
 
-/* ---------------- 3D Hero with Gyroscope ---------------- */
+/* ---------------- Hero with Roadmap Path Visual ---------------- */
 .hero-scene {
   perspective: 1500px;
   margin-bottom: 1.7rem;
@@ -135,39 +135,38 @@ header[data-testid="stHeader"] { background: transparent; }
 .hero-card {
   position: relative;
   display: grid;
-  grid-template-columns: 1.35fr 0.65fr;
+  grid-template-columns: 1.38fr 0.62fr;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.6rem;
   overflow: hidden;
-  padding: 2.6rem 2.8rem;
+  padding: 2.55rem 2.75rem;
   border-radius: 26px;
-  background: linear-gradient(135deg, rgba(16, 21, 38, 0.90) 0%, rgba(27, 24, 54, 0.86) 55%, rgba(36, 30, 32, 0.88) 100%);
+  background: linear-gradient(135deg, rgba(16, 21, 38, 0.92) 0%, rgba(27, 24, 54, 0.88) 55%, rgba(36, 30, 32, 0.90) 100%);
   border: 1px solid var(--line);
   box-shadow:
     0 30px 70px rgba(0, 0, 0, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
   transform-style: preserve-3d;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.45s ease;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.4s ease;
 }
 .hero-card:hover {
-  transform: rotateX(3deg) rotateY(-3deg) translateY(-4px);
+  transform: rotateX(2.5deg) rotateY(-2.5deg) translateY(-3px);
   border-color: var(--line-glow);
   box-shadow:
-    0 40px 85px rgba(0, 0, 0, 0.65),
-    0 0 40px rgba(167, 139, 250, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    0 38px 82px rgba(0, 0, 0, 0.64),
+    0 0 36px rgba(167, 139, 250, 0.16);
 }
 .hero-copy {
   position: relative;
   z-index: 2;
-  transform: translateZ(28px);
+  transform: translateZ(24px);
 }
 .kicker-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   font-size: 0.72rem;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.19em;
   text-transform: uppercase;
   font-weight: 700;
   color: var(--gold);
@@ -216,66 +215,58 @@ header[data-testid="stHeader"] { background: transparent; }
   backdrop-filter: blur(8px);
 }
 
-/* 3D Gyroscope Visual */
-.gyro-wrap {
+/* Animated Roadmap Path Visual */
+.path-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  padding: 1.35rem 1.2rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(226, 190, 120, 0.24);
+  backdrop-filter: blur(12px);
+  transform: translateZ(34px);
+}
+.path-line {
+  position: absolute;
+  left: 1.92rem;
+  top: 2.2rem;
+  bottom: 2.2rem;
+  width: 2px;
+  background: linear-gradient(180deg, #e2be78, #a78bfa, #38bdf8);
+  opacity: 0.5;
+}
+.path-step {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
-  height: 220px;
-  perspective: 900px;
-  transform: translateZ(42px);
+  gap: 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 0.62rem 0.9rem;
+  border-radius: 13px;
+  background: rgba(12, 16, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  animation: floatStep 4.8s ease-in-out infinite;
 }
-.gyro {
-  position: relative;
-  width: 175px;
-  height: 175px;
-  transform-style: preserve-3d;
-  animation: gyroFloat 5s ease-in-out infinite;
-}
-@keyframes gyroFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
-.gyro-ring {
-  position: absolute;
-  inset: 0;
+.path-step.s2 { animation-delay: 0.65s; }
+.path-step.s3 { animation-delay: 1.3s; }
+.p-dot {
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
-  border: 2px solid transparent;
-  transform-style: preserve-3d;
+  background: var(--gold);
+  box-shadow: 0 0 14px rgba(226, 190, 120, 0.85);
+  flex-shrink: 0;
 }
-.gyro-ring.r1 {
-  border-color: rgba(226, 190, 120, 0.65);
-  box-shadow: 0 0 18px rgba(226, 190, 120, 0.28);
-  animation: spin1 8s linear infinite;
+.s2 .p-dot { background: var(--violet); box-shadow: 0 0 14px rgba(167, 139, 250, 0.85); }
+.s3 .p-dot { background: var(--cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.85); }
+@keyframes floatStep {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); border-color: rgba(226, 190, 120, 0.42); }
 }
-.gyro-ring.r2 {
-  inset: 16px;
-  border-color: rgba(167, 139, 250, 0.72);
-  box-shadow: 0 0 20px rgba(167, 139, 250, 0.32);
-  animation: spin2 10s linear infinite;
-}
-.gyro-ring.r3 {
-  inset: 34px;
-  border-color: rgba(56, 189, 248, 0.72);
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.3);
-  animation: spin3 6.5s linear infinite;
-}
-.gyro-core {
-  position: absolute;
-  width: 34px;
-  height: 34px;
-  top: 50%;
-  left: 50%;
-  margin: -17px 0 0 -17px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #ffffff, #f5dca4 42%, #8b5cf6 90%);
-  box-shadow: 0 0 32px rgba(226, 190, 120, 0.85), 0 0 65px rgba(139, 92, 246, 0.55);
-  animation: pulseCore 3s ease-in-out infinite;
-}
-@keyframes spin1 { from { transform: rotateX(68deg) rotateY(15deg) rotateZ(0deg); } to { transform: rotateX(68deg) rotateY(15deg) rotateZ(360deg); } }
-@keyframes spin2 { from { transform: rotateX(20deg) rotateY(72deg) rotateZ(0deg); } to { transform: rotateX(20deg) rotateY(72deg) rotateZ(360deg); } }
-@keyframes spin3 { from { transform: rotateX(45deg) rotateY(-45deg) rotateZ(360deg); } to { transform: rotateX(45deg) rotateY(-45deg) rotateZ(0deg); } }
-@keyframes pulseCore { 0%, 100% { transform: scale(0.92); } 50% { transform: scale(1.16); } }
 
 /* ---------------- Section Titles ---------------- */
 .sec-eyebrow {
@@ -300,7 +291,7 @@ header[data-testid="stHeader"] { background: transparent; }
   margin-bottom: 1.15rem;
 }
 
-/* ---------------- 3D Interactive Glass Cards ---------------- */
+/* ---------------- Interactive Glass Cards ---------------- */
 div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {
   background: var(--surface) !important;
   backdrop-filter: blur(18px);
@@ -311,9 +302,9 @@ div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
 }
 div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-  transform: perspective(1000px) translateY(-5px) rotateX(1.5deg);
+  transform: perspective(1000px) translateY(-4px) rotateX(1.2deg);
   border-color: var(--line-glow) !important;
-  box-shadow: 0 26px 52px rgba(0, 0, 0, 0.46), 0 0 26px rgba(167, 139, 250, 0.14);
+  box-shadow: 0 26px 52px rgba(0, 0, 0, 0.46), 0 0 24px rgba(167, 139, 250, 0.14);
 }
 
 .stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"] > div {
@@ -351,7 +342,7 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {
   box-shadow: 0 18px 36px rgba(226, 190, 120, 0.34);
 }
 
-/* 3D Metric Cards */
+/* Metric Cards */
 [data-testid="stMetric"] {
   background: var(--surface-strong);
   border: 1px solid var(--line);
@@ -412,8 +403,6 @@ div[data-testid="stExpander"] {
 
 @media(max-width: 820px) {
   .hero-card { grid-template-columns: 1fr; padding: 1.8rem 1.4rem; }
-  .gyro-wrap { height: 155px; }
-  .gyro { width: 130px; height: 130px; }
 }
 </style>
 """
@@ -421,7 +410,7 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 
 def render_background_layers() -> None:
-    """Aurora mesh, perspective grid floor, and 3D floating prisms."""
+    """Aurora mesh, perspective grid floor, and floating geometric prisms."""
     prisms = [
         ("7%", "18%", "22px", "19s", "0s", "28px", "-36px"),
         ("88%", "20%", "30px", "23s", "-4s", "-30px", "32px"),
@@ -450,22 +439,20 @@ def render_header() -> None:
         <div class="hero-scene">
           <section class="hero-card">
             <div class="hero-copy">
-              <div class="kicker-pill">✦ Interactive 3D Edition · Learning Atlas</div>
+              <div class="kicker-pill">✦ Your Personal Learning Atlas</div>
               <h1>SkillNova <span>AI</span></h1>
               <p>Transform any ambition into an actionable, milestone-driven curriculum shaped around your current level, timeline, and daily focus.</p>
               <div class="hero-badges">
-                <span class="hero-chip">3D Orbital Interface</span>
                 <span class="hero-chip">Phased Weekly Plans</span>
-                <span class="hero-chip">Markdown Export</span>
+                <span class="hero-chip">Curated Resources</span>
+                <span class="hero-chip">Progress Tracking</span>
               </div>
             </div>
-            <div class="gyro-wrap" aria-hidden="true">
-              <div class="gyro">
-                <div class="gyro-ring r1"></div>
-                <div class="gyro-ring r2"></div>
-                <div class="gyro-ring r3"></div>
-                <div class="gyro-core"></div>
-              </div>
+            <div class="path-visual" aria-hidden="true">
+              <div class="path-line"></div>
+              <div class="path-step s1"><span class="p-dot"></span><span>Define Goal</span></div>
+              <div class="path-step s2"><span class="p-dot"></span><span>Weekly Milestones</span></div>
+              <div class="path-step s3"><span class="p-dot"></span><span>Build Projects</span></div>
             </div>
           </section>
         </div>
@@ -494,7 +481,7 @@ def render_goal_builder():
         with c2:
             unit = st.selectbox("Duration unit", ["Weeks", "Months"])
             hours = st.number_input("Daily study hours", min_value=0.5, max_value=12.0, value=2.0, step=0.5)
-        submitted = st.form_submit_button("Generate 3D Learning Roadmap  →", use_container_width=True, type="primary")
+        submitted = st.form_submit_button("Build My Roadmap  →", use_container_width=True, type="primary")
     return submitted, skill, level, int(duration), unit, float(hours)
 
 
@@ -605,7 +592,7 @@ def render_welcome() -> None:
         st.markdown("### Getting Started")
         st.markdown(
             "1. Enter your target skill, current level, and study schedule above.\n"
-            "2. Click **Generate 3D Learning Roadmap** to build your phased plan.\n"
+            "2. Click **Build My Roadmap** to generate your phased plan.\n"
             "3. Track tasks inside the **Roadmap** tab and export anytime as Markdown."
         )
 
@@ -614,7 +601,7 @@ def render_footer() -> None:
     st.markdown(
         """
         <div class="classic-footer">
-          SkillNova AI · 3D Interactive Edition · Powered by Streamlit &amp; Groq
+          SkillNova AI · Your Personal Learning Atlas · Powered by Streamlit &amp; Groq
         </div>
         """,
         unsafe_allow_html=True,
