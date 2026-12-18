@@ -5,6 +5,7 @@ Run with:  streamlit run app.py
 """
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from utils import (
     LEVELS,
@@ -23,210 +24,231 @@ from utils import (
     validate_inputs,
 )
 
-# Must be the first Streamlit call
 st.set_page_config(page_title="SkillNova AI | Learning Atlas", page_icon="🧭", layout="wide")
 
 PALETTES = {
-    "Midnight Gold": {
-        "bg": "#0b1120",
-        "surface": "rgba(18, 28, 51, 0.78)",
-        "surface_solid": "#121c33",
-        "line": "rgba(229, 181, 103, 0.22)",
-        "ink": "#f1f5f9",
-        "muted": "#9fb0c9",
-        "accent": "#e5b567",
-        "accent_2": "#5eead4",
-        "hero": "linear-gradient(125deg, #10192e 0%, #1b2a4b 52%, #2b3c63 100%)",
-        "btn": "linear-gradient(105deg, #d99b38, #f0c97a)",
-        "btn_ink": "#0b1120",
-        "aurora_1": "rgba(229, 181, 103, 0.16)",
-        "aurora_2": "rgba(56, 189, 248, 0.13)",
-        "aurora_3": "rgba(94, 234, 212, 0.10)",
+    "Porcelain Cobalt": {
+        "bg": "#f6f8fc",
+        "surface": "#ffffff",
+        "line": "#e2e8f0",
+        "ink": "#0f172a",
+        "muted": "#5b6b82",
+        "accent": "#2563eb",
+        "accent_soft": "#eff6ff",
+        "glow_1": "rgba(37, 99, 235, 0.14)",
+        "glow_2": "rgba(14, 165, 233, 0.13)",
+        "glow_3": "rgba(99, 102, 241, 0.10)",
+        "hero": "linear-gradient(125deg, #0f172a 0%, #1e3a8a 58%, #2563eb 100%)",
+        "btn": "linear-gradient(105deg, #1d4ed8, #3b82f6)",
+        "orb": "#67e8f9",
+        "mote": "rgba(37, 99, 235, 0.22)",
     },
-    "Royal Aurora": {
-        "bg": "#0c0d1d",
-        "surface": "rgba(23, 25, 54, 0.78)",
-        "surface_solid": "#171936",
-        "line": "rgba(167, 139, 250, 0.25)",
-        "ink": "#f5f3ff",
-        "muted": "#b4add6",
-        "accent": "#a78bfa",
-        "accent_2": "#f472b6",
-        "hero": "linear-gradient(125deg, #161433 0%, #2b1d54 55%, #3d2466 100%)",
-        "btn": "linear-gradient(105deg, #8b5cf6, #ec4899)",
-        "btn_ink": "#ffffff",
-        "aurora_1": "rgba(167, 139, 250, 0.18)",
-        "aurora_2": "rgba(244, 114, 182, 0.13)",
-        "aurora_3": "rgba(56, 189, 248, 0.11)",
+    "Ivory Champagne": {
+        "bg": "#faf8f4",
+        "surface": "#ffffff",
+        "line": "#ebe3d5",
+        "ink": "#1c1917",
+        "muted": "#6e655c",
+        "accent": "#b45309",
+        "accent_soft": "#fef3c7",
+        "glow_1": "rgba(217, 119, 6, 0.13)",
+        "glow_2": "rgba(245, 158, 11, 0.11)",
+        "glow_3": "rgba(120, 113, 108, 0.08)",
+        "hero": "linear-gradient(125deg, #1c1917 0%, #451a03 58%, #92400e 100%)",
+        "btn": "linear-gradient(105deg, #b45309, #d97706)",
+        "orb": "#fde68a",
+        "mote": "rgba(180, 83, 9, 0.22)",
     },
-    "Cyber Teal": {
-        "bg": "#071318",
-        "surface": "rgba(12, 31, 39, 0.78)",
-        "surface_solid": "#0c1f27",
-        "line": "rgba(45, 212, 191, 0.24)",
-        "ink": "#ecfeff",
-        "muted": "#93b8c2",
-        "accent": "#2dd4bf",
-        "accent_2": "#38bdf8",
-        "hero": "linear-gradient(125deg, #091d26 0%, #0f3642 55%, #154e5c 100%)",
-        "btn": "linear-gradient(105deg, #14b8a6, #38bdf8)",
-        "btn_ink": "#061318",
-        "aurora_1": "rgba(45, 212, 191, 0.17)",
-        "aurora_2": "rgba(56, 189, 248, 0.14)",
-        "aurora_3": "rgba(229, 181, 103, 0.08)",
+    "Mint Studio": {
+        "bg": "#f3f9f8",
+        "surface": "#ffffff",
+        "line": "#d7eae6",
+        "ink": "#0c272c",
+        "muted": "#517076",
+        "accent": "#0d9488",
+        "accent_soft": "#ccfbf1",
+        "glow_1": "rgba(13, 148, 136, 0.13)",
+        "glow_2": "rgba(6, 182, 212, 0.11)",
+        "glow_3": "rgba(59, 130, 246, 0.08)",
+        "hero": "linear-gradient(125deg, #082f49 0%, #0f766e 60%, #14b8a6 100%)",
+        "btn": "linear-gradient(105deg, #0f766e, #0d9488)",
+        "orb": "#99f6e4",
+        "mote": "rgba(13, 148, 136, 0.22)",
     },
 }
 
 
-def build_css(palette_name: str, motion_enabled: bool) -> str:
+def build_css(palette_name: str, motion_on: bool) -> str:
     p = PALETTES[palette_name]
-    anim_state = "running" if motion_enabled else "paused"
+    play = "running" if motion_on else "paused"
     return f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
 
 :root {{
-  --ink: {p["ink"]};
-  --muted: {p["muted"]};
   --bg: {p["bg"]};
   --surface: {p["surface"]};
-  --surface-solid: {p["surface_solid"]};
   --line: {p["line"]};
+  --ink: {p["ink"]};
+  --muted: {p["muted"]};
   --accent: {p["accent"]};
-  --accent-2: {p["accent_2"]};
+  --accent-soft: {p["accent_soft"]};
 }}
 
 .stApp {{
   background:
-    radial-gradient(circle at 14% 12%, {p["aurora_1"]}, transparent 38%),
-    radial-gradient(circle at 86% 20%, {p["aurora_2"]}, transparent 42%),
-    radial-gradient(circle at 55% 92%, {p["aurora_3"]}, transparent 45%),
-    {p["bg"]};
+    radial-gradient(900px circle at 10% 8%, {p["glow_1"]}, transparent 48%),
+    radial-gradient(850px circle at 90% 14%, {p["glow_2"]}, transparent 48%),
+    radial-gradient(900px circle at 50% 96%, {p["glow_3"]}, transparent 52%),
+    var(--bg);
   color: var(--ink);
   font-family: 'DM Sans', sans-serif;
   overflow-x: hidden;
 }}
 
-/* Ambient floating bokeh fireflies (no petals) */
-.bokeh-layer {{
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}}
-.bokeh-orb {{
-  position: absolute;
-  bottom: -80px;
-  border-radius: 50%;
-  background: radial-gradient(circle, {p["accent"]} 0%, rgba(255,255,255,0.08) 45%, transparent 72%);
-  filter: blur(1px);
-  opacity: 0;
-  animation: riseBokeh var(--dur, 18s) linear var(--delay, 0s) infinite;
-  animation-play-state: {anim_state};
-}}
-@keyframes riseBokeh {{
-  0% {{ transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }}
-  15% {{ opacity: var(--peak, 0.45); }}
-  50% {{ transform: translate3d(var(--drift, 28px), -52vh, 0) scale(1.05); opacity: var(--peak, 0.45); }}
-  85% {{ opacity: 0.16; }}
-  100% {{ transform: translate3d(calc(var(--drift, 28px) * -0.4), -112vh, 0) scale(0.8); opacity: 0; }}
-}}
-
 .block-container {{
   position: relative;
-  z-index: 1;
-  max-width: 1140px;
-  padding-top: 1.6rem;
+  z-index: 2;
+  max-width: 1120px;
+  padding-top: 1.25rem;
   padding-bottom: 3rem;
 }}
 
 #MainMenu, footer {{ visibility: hidden; }}
 header[data-testid="stHeader"] {{ background: transparent; }}
 
-.hero {{
+/* Clean segmented theme bar */
+div[data-testid="stHorizontalBlock"]:first-of-type {{
+  align-items: center;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.45rem 0.75rem;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}}
+
+/* 3D Perspective Hero */
+.scene-3d {{
+  perspective: 1400px;
+  margin-bottom: 1.5rem;
+}}
+.hero-3d {{
   position: relative;
   overflow: hidden;
-  padding: 2.5rem 2.6rem;
-  border-radius: 28px;
-  margin: 0 0 1.5rem;
-  color: #fff;
+  padding: 2.5rem 2.7rem;
+  border-radius: 26px;
+  color: #ffffff;
   background: {p["hero"]};
-  border: 1px solid var(--line);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 26px 60px rgba(15, 23, 42, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
 }}
-.hero:before {{
-  content: "";
-  position: absolute;
-  width: 360px;
-  height: 360px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 50%;
-  right: -90px;
-  top: -180px;
-  box-shadow: 0 0 0 32px rgba(255, 255, 255, 0.03), 0 0 0 68px rgba(255, 255, 255, 0.02);
+.hero-3d:hover {{
+  transform: rotateX(2.5deg) rotateY(-2.5deg) translateY(-3px);
+  box-shadow:
+    0 34px 72px rgba(15, 23, 42, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }}
-.hero:after {{
-  content: "";
+
+/* Floating 3D geometric rings (no petals) */
+.ring-3d {{
   position: absolute;
-  width: 12px;
-  height: 12px;
   border-radius: 50%;
-  background: var(--accent);
-  right: 18%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  transform-style: preserve-3d;
+  animation: spinTilt 16s linear infinite;
+  animation-play-state: {play};
+}}
+.ring-a {{
+  width: 320px;
+  height: 320px;
+  right: -75px;
+  top: -120px;
+  box-shadow: inset 0 0 40px rgba(255, 255, 255, 0.06);
+}}
+.ring-b {{
+  width: 190px;
+  height: 190px;
+  right: 45px;
+  bottom: -85px;
+  border-style: dashed;
+  animation-direction: reverse;
+  animation-duration: 24s;
+}}
+.beacon-3d {{
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  right: 20%;
   top: 28%;
-  box-shadow: 0 0 24px var(--accent);
-  animation: pulseOrb 3.8s ease-in-out infinite;
-  animation-play-state: {anim_state};
+  background: {p["orb"]};
+  box-shadow: 0 0 26px {p["orb"]}, 0 0 60px {p["orb"]};
+  animation: bobBeacon 4.2s ease-in-out infinite;
+  animation-play-state: {play};
 }}
-@keyframes pulseOrb {{
-  0%, 100% {{ transform: translateY(0) scale(1); opacity: 0.7; }}
-  50% {{ transform: translateY(12px) scale(1.25); opacity: 1; }}
+@keyframes spinTilt {{
+  0% {{ transform: rotate3d(1, 0.6, 0.2, 0deg); }}
+  100% {{ transform: rotate3d(1, 0.6, 0.2, 360deg); }}
+}}
+@keyframes bobBeacon {{
+  0%, 100% {{ transform: translate3d(0, 0, 20px) scale(1); }}
+  50% {{ transform: translate3d(0, -14px, 45px) scale(1.22); }}
 }}
 
 .eyebrow {{
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: rgba(255, 255, 255, 0.78);
   font-weight: 700;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.7rem;
+  transform: translateZ(24px);
 }}
-.hero h1 {{
+.hero-3d h1 {{
   font-family: 'Manrope', sans-serif;
-  font-size: clamp(2.1rem, 5vw, 3.5rem);
+  font-size: clamp(2.15rem, 4.8vw, 3.45rem);
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 1.06;
   margin: 0;
   color: #fff;
+  transform: translateZ(36px);
 }}
-.hero p {{
+.hero-3d p {{
   font-size: 1.02rem;
-  color: rgba(241, 245, 249, 0.84);
-  margin: 0.9rem 0 0;
-  max-width: 640px;
+  color: rgba(255, 255, 255, 0.86);
+  margin: 0.85rem 0 0;
+  max-width: 620px;
   line-height: 1.65;
+  transform: translateZ(20px);
 }}
 .hero-tag {{
   display: inline-block;
-  margin-top: 1.35rem;
-  padding: 0.44rem 0.9rem;
-  border: 1px solid var(--line);
+  margin-top: 1.3rem;
+  padding: 0.42rem 0.92rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 999px;
   color: #fff;
   font-size: 0.8rem;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(8px);
+  transform: translateZ(28px);
 }}
 
 .section-kicker {{
   color: var(--accent);
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  margin-bottom: 0.28rem;
+  margin-bottom: 0.25rem;
 }}
 .section-title {{
   font-family: 'Manrope', sans-serif;
@@ -234,32 +256,37 @@ header[data-testid="stHeader"] {{ background: transparent; }}
   font-weight: 800;
   color: var(--ink);
   letter-spacing: -0.03em;
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.3rem;
 }}
 .helper {{
   color: var(--muted);
   font-size: 0.93rem;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.05rem;
 }}
 
+/* Elevated Light Glass Cards + 3D Lift */
 div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {{
-  background: var(--surface) !important;
-  backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(12px);
   border: 1px solid var(--line) !important;
   border-radius: 20px !important;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
-  transition: transform 0.22s ease, border-color 0.22s ease;
+  box-shadow:
+    0 12px 30px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
 }}
 div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
-  border-color: var(--accent) !important;
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line)) !important;
+  box-shadow: 0 20px 42px rgba(15, 23, 42, 0.09) !important;
 }}
 
 .stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"] > div {{
   border-radius: 12px !important;
-  background: rgba(11, 17, 32, 0.72) !important;
+  background: #ffffff !important;
   border-color: var(--line) !important;
   color: var(--ink) !important;
-  min-height: 46px;
+  min-height: 45px;
 }}
 .stTextInput label, .stSelectbox label, .stNumberInput label {{
   font-weight: 650 !important;
@@ -270,32 +297,33 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
   border: 0 !important;
   border-radius: 12px !important;
   background: {p["btn"]} !important;
-  color: {p["btn_ink"]} !important;
-  font-weight: 800 !important;
-  min-height: 48px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  min-height: 47px;
+  box-shadow: 0 12px 24px color-mix(in srgb, var(--accent) 30%, transparent);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }}
 .stButton button[kind="primary"]:hover, .stFormSubmitButton button:hover {{
   transform: translateY(-2px);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.36);
+  box-shadow: 0 18px 32px color-mix(in srgb, var(--accent) 38%, transparent);
 }}
 
 [data-testid="stMetric"] {{
-  background: var(--surface);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 1rem 1.15rem;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
+  transition: transform 0.22s ease;
 }}
+[data-testid="stMetric"]:hover {{ transform: translateY(-3px); }}
 [data-testid="stMetricLabel"] {{ color: var(--muted) !important; font-weight: 650; }}
 [data-testid="stMetricValue"] {{ color: var(--ink) !important; font-family: 'Manrope', sans-serif; }}
 
 div[data-testid="stExpander"] {{
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 15px;
 }}
 .stTabs [data-baseweb="tab-list"] {{
   gap: 8px;
@@ -304,98 +332,113 @@ div[data-testid="stExpander"] {{
 .stTabs [data-baseweb="tab"] {{
   font-weight: 700;
   color: var(--muted);
-  padding: 12px 18px;
+  padding: 11px 18px;
 }}
-.stTabs [aria-selected="true"] {{
-  color: var(--accent) !important;
-}}
+.stTabs [aria-selected="true"] {{ color: var(--accent) !important; }}
 
 .badge {{
   display: inline-block;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--line);
+  background: var(--accent-soft);
   color: var(--accent);
   border-radius: 999px;
-  padding: 0.18rem 0.65rem;
+  padding: 0.18rem 0.66rem;
   font-size: 0.76rem;
   font-weight: 700;
 }}
 .footer {{
   text-align: center;
   color: var(--muted);
-  font-size: 0.84rem;
-  padding: 1.7rem 0 0.6rem;
+  font-size: 0.83rem;
+  padding: 1.6rem 0 0.6rem;
   border-top: 1px solid var(--line);
-  margin-top: 2.6rem;
+  margin-top: 2.5rem;
 }}
+
+/* Subtle CSS 3D floating motes behind content */
+.mote-layer {{
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}}
+.mote {{
+  position: absolute;
+  border-radius: 50%;
+  background: {p["mote"]};
+  filter: blur(1px);
+  animation: driftMote var(--d, 18s) ease-in-out var(--dl, 0s) infinite alternate;
+  animation-play-state: {play};
+}}
+@keyframes driftMote {{
+  0% {{ transform: translate3d(0, 0, 0) scale(0.9); opacity: 0.35; }}
+  100% {{ transform: translate3d(var(--dx, 32px), var(--dy, -46px), 0) scale(1.2); opacity: 0.75; }}
+}}
+
 @media(max-width:700px) {{
-  .block-container {{ padding: 1rem 1rem 2rem; }}
-  .hero {{ padding: 1.7rem 1.35rem; border-radius: 20px; }}
-  .hero p {{ font-size: 0.94rem; }}
+  .block-container {{ padding: 0.85rem 0.9rem 2rem; }}
+  .hero-3d {{ padding: 1.7rem 1.35rem; border-radius: 20px; }}
 }}
 </style>
 """
 
 
-def render_bokeh_layer() -> None:
-    """Ambient golden/aurora bokeh fireflies behind the UI."""
-    orbs = [
-        ("6%", "16s", "0s", "28px", "14px", "0.35"),
-        ("18%", "22s", "-5s", "-24px", "22px", "0.28"),
-        ("31%", "19s", "-9s", "34px", "10px", "0.45"),
-        ("47%", "25s", "-3s", "-18px", "28px", "0.22"),
-        ("62%", "17s", "-12s", "26px", "12px", "0.40"),
-        ("75%", "23s", "-7s", "-32px", "20px", "0.30"),
-        ("86%", "20s", "-2s", "18px", "16px", "0.38"),
-        ("94%", "24s", "-14s", "-22px", "11px", "0.33"),
+def render_motes() -> None:
+    motes = [
+        ("8%", "18%", "18px", "16s", "0s", "26px", "-30px"),
+        ("86%", "22%", "24px", "21s", "-4s", "-32px", "28px"),
+        ("16%", "76%", "14px", "19s", "-7s", "34px", "-24px"),
+        ("78%", "72%", "20px", "23s", "-3s", "-24px", "-38px"),
+        ("50%", "12%", "12px", "17s", "-9s", "22px", "24px"),
     ]
-    nodes = "".join(
-        f'<span class="bokeh-orb" style="left:{l};width:{s};height:{s};--dur:{d};--delay:{dl};--drift:{dr};--peak:{pk};"></span>'
-        for l, d, dl, dr, s, pk in orbs
+    html = "".join(
+        f'<span class="mote" style="left:{l};top:{t};width:{s};height:{s};--d:{d};--dl:{dl};--dx:{dx};--dy:{dy};"></span>'
+        for l, t, s, d, dl, dx, dy in motes
     )
-    st.markdown(f'<div class="bokeh-layer">{nodes}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="mote-layer">{html}</div>', unsafe_allow_html=True)
 
 
-# ----------------------------- UI pieces ---------------------------------
-def render_header(palette_name: str, accent_2: str) -> None:
-    """SkillNova hero with aurora-bokeh identity."""
+def render_toolbar() -> tuple[str, bool]:
+    st.session_state.setdefault("palette_name", "Porcelain Cobalt")
+    st.session_state.setdefault("motion_on", True)
+    c1, c2, c3 = st.columns([2.2, 1.5, 5.3])
+    with c1:
+        palette = st.selectbox(
+            "Theme",
+            list(PALETTES.keys()),
+            index=list(PALETTES.keys()).index(st.session_state["palette_name"]),
+            label_visibility="collapsed",
+        )
+        st.session_state["palette_name"] = palette
+    with c2:
+        motion = st.checkbox("3D Motion", value=st.session_state["motion_on"])
+        st.session_state["motion_on"] = motion
+    with c3:
+        st.caption("Interactive 3D Atlas · Hover cards & hero for depth")
+    return palette, motion
+
+
+def render_header(palette_name: str) -> None:
+    orb = PALETTES[palette_name]["orb"]
     st.markdown(
         f"""
-        <section class="hero">
-          <div class="eyebrow">YOUR PERSONAL LEARNING ATLAS · {palette_name.upper()}</div>
-          <h1>SkillNova <span style="color:{accent_2}">AI</span></h1>
-          <p>Turn your ambition into a clear, achievable learning journey. Build skills with a roadmap shaped around your goals, level and time.</p>
-          <span class="hero-tag">✦ Learn with direction · Grow with confidence</span>
-        </section>
+        <div class="scene-3d">
+          <section class="hero-3d">
+            <div class="ring-3d ring-a"></div>
+            <div class="ring-3d ring-b"></div>
+            <div class="beacon-3d"></div>
+            <div class="eyebrow">YOUR PERSONAL LEARNING ATLAS</div>
+            <h1>SkillNova <span style="color:{orb}">AI</span></h1>
+            <p>Turn your ambition into a clear, achievable learning journey. Build skills with a roadmap shaped around your goals, level and time.</p>
+            <span class="hero-tag">✦ Learn with direction · Grow with confidence</span>
+          </section>
+        </div>
         """,
         unsafe_allow_html=True,
     )
 
 
-def render_theme_bar() -> tuple[str, bool]:
-    """Compact interactive theme switcher & motion toggle."""
-    st.session_state.setdefault("palette_name", "Midnight Gold")
-    st.session_state.setdefault("motion_enabled", True)
-
-    c1, c2, c3 = st.columns([3, 1.3, 1.2])
-    with c1:
-        palette_name = st.selectbox(
-            "Theme palette",
-            list(PALETTES.keys()),
-            index=list(PALETTES.keys()).index(st.session_state["palette_name"]),
-            label_visibility="collapsed",
-        )
-        st.session_state["palette_name"] = palette_name
-    with c2:
-        motion_enabled = st.toggle("Ambient motion", value=st.session_state["motion_enabled"])
-        st.session_state["motion_enabled"] = motion_enabled
-    with c3:
-        st.caption(f"Palette: **{palette_name}**")
-    return palette_name, motion_enabled
-
-
 def render_sidebar():
-    """Main-page goal builder. Returns the submitted roadmap preferences."""
     st.markdown(
         '<div class="section-kicker">START YOUR JOURNEY</div>'
         '<div class="section-title">Design your learning path</div>'
@@ -403,11 +446,7 @@ def render_sidebar():
         unsafe_allow_html=True,
     )
     with st.form("roadmap_form"):
-        skill = st.text_input(
-            "What skill do you want to master?",
-            placeholder="e.g. Python, UI/UX design, data science",
-            max_chars=80,
-        )
+        skill = st.text_input("What skill do you want to master?", placeholder="e.g. Python, UI/UX design, data science", max_chars=80)
         c1, c2 = st.columns(2)
         with c1:
             level = st.selectbox("Your current level", LEVELS)
@@ -421,7 +460,6 @@ def render_sidebar():
 
 
 def render_metrics(roadmap: dict) -> None:
-    """Three metric cards: weeks, hours, projects."""
     weeks, hours, projects = roadmap_stats(roadmap)
     c1, c2, c3 = st.columns(3)
     c1.metric("📅 Total Weeks", weeks)
@@ -430,7 +468,6 @@ def render_metrics(roadmap: dict) -> None:
 
 
 def render_roadmap_tab(roadmap: dict) -> None:
-    """Phases and weekly expanders with task checkboxes."""
     with st.container(border=True):
         st.markdown(f"### 🧭 {roadmap['title']}")
         if roadmap["summary"]:
@@ -440,7 +477,6 @@ def render_roadmap_tab(roadmap: dict) -> None:
         st.markdown(f"### 🚩 Phase {pi + 1}: {phase['name']}")
         if phase["goal"]:
             st.caption(f"🎯 Goal: {phase['goal']}")
-
         for wi, week in enumerate(phase["weeks"]):
             title = f"📅 Week {week['week_number']}: {week['title']}  •  ⏱️ {week['hours']:g} h"
             with st.expander(title):
@@ -459,7 +495,6 @@ def render_roadmap_tab(roadmap: dict) -> None:
 
 
 def render_resources_tab(roadmap: dict) -> None:
-    """All resources in two columns of cards."""
     resources = collect_resources(roadmap)
     st.markdown("### 📚 Learning Resources")
     if not resources:
@@ -471,15 +506,11 @@ def render_resources_tab(roadmap: dict) -> None:
         label, url = resource_link(res)
         with cols[i % 2].container(border=True):
             st.markdown(f"**{res['title']}**")
-            st.markdown(
-                f"<span class='badge'>{res['type']}</span> &nbsp; Week {res['week']}",
-                unsafe_allow_html=True,
-            )
+            st.markdown(f"<span class='badge'>{res['type']}</span> &nbsp; Week {res['week']}", unsafe_allow_html=True)
             st.markdown(f"[{label}]({url})")
 
 
 def render_projects_tab(roadmap: dict) -> None:
-    """Mini projects and the final capstone project."""
     st.markdown("### 🛠️ Mini Projects")
     if roadmap["mini_projects"]:
         for p in roadmap["mini_projects"]:
@@ -515,26 +546,21 @@ def render_projects_tab(roadmap: dict) -> None:
 
 
 def render_progress_tab(roadmap: dict) -> None:
-    """Overall and per-phase progress, based on ticked tasks."""
     done, total = progress_stats(roadmap)
     ratio = done / total if total else 0.0
-
     st.markdown("### 📈 Your Progress")
     with st.container(border=True):
         st.progress(ratio, text=f"{done} of {total} tasks done ({ratio:.0%})")
         if total and done == total:
             st.success("🎉 All tasks completed. Great work!")
-
     st.markdown("#### 🚩 By phase")
     for name, p_done, p_total in phase_progress(roadmap):
         value = p_done / p_total if p_total else 0.0
         st.progress(value, text=f"{name}: {p_done}/{p_total}")
-
     st.button("🔄 Reset progress", on_click=reset_progress)
 
 
 def render_footer() -> None:
-    """Footer with credits."""
     st.markdown(
         """
         <div class="footer">
@@ -547,7 +573,6 @@ def render_footer() -> None:
 
 
 def render_welcome() -> None:
-    """Shown before the first roadmap is generated."""
     with st.container(border=True):
         st.markdown("### 👋 Welcome")
         st.markdown(
@@ -557,15 +582,12 @@ def render_welcome() -> None:
         )
 
 
-# ----------------------------- Main flow ---------------------------------
 def handle_submit(skill: str, level: str, duration: int, unit: str, hours: float) -> None:
-    """Validate inputs, call the API, and store the result in session_state."""
     errors, weeks = validate_inputs(skill, duration, unit, hours)
     if errors:
         for err in errors:
             st.error(err)
         return
-
     try:
         with st.spinner("🤖 Building your roadmap... this can take up to a minute."):
             roadmap = generate_roadmap(skill.strip(), level, weeks, hours)
@@ -575,7 +597,6 @@ def handle_submit(skill: str, level: str, duration: int, unit: str, hours: float
     except Exception:
         st.error("❌ Something unexpected went wrong. Please try again.")
         return
-
     clear_task_state()
     st.session_state["roadmap"] = roadmap
     st.session_state["meta"] = {"skill": skill.strip(), "level": level, "hours": hours}
@@ -583,12 +604,10 @@ def handle_submit(skill: str, level: str, duration: int, unit: str, hours: float
 
 
 def main() -> None:
-    palette_name, motion_enabled = render_theme_bar()
-    st.markdown(build_css(palette_name, motion_enabled), unsafe_allow_html=True)
-    render_bokeh_layer()
-
-    palette = PALETTES[palette_name]
-    render_header(palette_name, palette["accent_2"])
+    palette_name, motion_on = render_toolbar()
+    st.markdown(build_css(palette_name, motion_on), unsafe_allow_html=True)
+    render_motes()
+    render_header(palette_name)
 
     submitted, skill, level, duration, unit, hours = render_sidebar()
     if submitted:
@@ -620,6 +639,7 @@ def main() -> None:
             render_progress_tab(roadmap)
 
     render_footer()
+    components.html("", height=0)
 
 
 main()
