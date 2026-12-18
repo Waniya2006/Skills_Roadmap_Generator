@@ -26,62 +26,388 @@ from utils import (
 # Must be the first Streamlit call
 st.set_page_config(page_title="SkillNova AI | Learning Atlas", page_icon="🧭", layout="wide")
 
-# ----------------------------- Custom CSS --------------------------------
-CUSTOM_CSS = """
+PALETTES = {
+    "Midnight Gold": {
+        "bg": "#0b1120",
+        "surface": "rgba(18, 28, 51, 0.78)",
+        "surface_solid": "#121c33",
+        "line": "rgba(229, 181, 103, 0.22)",
+        "ink": "#f1f5f9",
+        "muted": "#9fb0c9",
+        "accent": "#e5b567",
+        "accent_2": "#5eead4",
+        "hero": "linear-gradient(125deg, #10192e 0%, #1b2a4b 52%, #2b3c63 100%)",
+        "btn": "linear-gradient(105deg, #d99b38, #f0c97a)",
+        "btn_ink": "#0b1120",
+        "aurora_1": "rgba(229, 181, 103, 0.16)",
+        "aurora_2": "rgba(56, 189, 248, 0.13)",
+        "aurora_3": "rgba(94, 234, 212, 0.10)",
+    },
+    "Royal Aurora": {
+        "bg": "#0c0d1d",
+        "surface": "rgba(23, 25, 54, 0.78)",
+        "surface_solid": "#171936",
+        "line": "rgba(167, 139, 250, 0.25)",
+        "ink": "#f5f3ff",
+        "muted": "#b4add6",
+        "accent": "#a78bfa",
+        "accent_2": "#f472b6",
+        "hero": "linear-gradient(125deg, #161433 0%, #2b1d54 55%, #3d2466 100%)",
+        "btn": "linear-gradient(105deg, #8b5cf6, #ec4899)",
+        "btn_ink": "#ffffff",
+        "aurora_1": "rgba(167, 139, 250, 0.18)",
+        "aurora_2": "rgba(244, 114, 182, 0.13)",
+        "aurora_3": "rgba(56, 189, 248, 0.11)",
+    },
+    "Cyber Teal": {
+        "bg": "#071318",
+        "surface": "rgba(12, 31, 39, 0.78)",
+        "surface_solid": "#0c1f27",
+        "line": "rgba(45, 212, 191, 0.24)",
+        "ink": "#ecfeff",
+        "muted": "#93b8c2",
+        "accent": "#2dd4bf",
+        "accent_2": "#38bdf8",
+        "hero": "linear-gradient(125deg, #091d26 0%, #0f3642 55%, #154e5c 100%)",
+        "btn": "linear-gradient(105deg, #14b8a6, #38bdf8)",
+        "btn_ink": "#061318",
+        "aurora_1": "rgba(45, 212, 191, 0.17)",
+        "aurora_2": "rgba(56, 189, 248, 0.14)",
+        "aurora_3": "rgba(229, 181, 103, 0.08)",
+    },
+}
+
+
+def build_css(palette_name: str, motion_enabled: bool) -> str:
+    p = PALETTES[palette_name]
+    anim_state = "running" if motion_enabled else "paused"
+    return f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-:root { --ink:#17243b; --muted:#69778d; --paper:#f5f7fb; --line:#e1e7f0; --blue:#4969e8; --mint:#a7e7d3; }
-.stApp { background: radial-gradient(ellipse at 12% 4%, rgba(73,105,232,.11), transparent 30%), radial-gradient(ellipse at 92% 22%, rgba(167,231,211,.18), transparent 28%), #f5f7fb; color:var(--ink); font-family:'DM Sans',sans-serif; }
-.block-container { max-width:1120px; padding-top:2rem; padding-bottom:3rem; }
-#MainMenu, footer {visibility:hidden;} header[data-testid="stHeader"] {background:transparent;}
-.hero { position:relative; overflow:hidden; padding:2.4rem 2.5rem; border-radius:26px; margin:0 0 1.6rem; color:white; background:linear-gradient(118deg,#17243b 0%,#243b68 58%,#3558a4 100%); box-shadow:0 18px 45px rgba(28,48,86,.16); }
-.hero:before {content:""; position:absolute; width:330px;height:330px;border:1px solid rgba(255,255,255,.16);border-radius:50%;right:-65px;top:-170px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);}
-.hero:after {content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:#a7e7d3;right:19%;top:28%;box-shadow:0 0 22px #a7e7d3;animation:float 4s ease-in-out infinite;}
-@keyframes float {0%,100%{transform:translateY(0);opacity:.65}50%{transform:translateY(13px);opacity:1}}
-.eyebrow {font-size:.76rem;letter-spacing:.19em;text-transform:uppercase;color:#b9c8f4;font-weight:700;margin-bottom:.8rem;}
-.hero h1 {font-family:'Manrope',sans-serif;font-size:clamp(2.1rem,5vw,3.5rem);font-weight:800;letter-spacing:-.055em;line-height:1.08;margin:0;color:#fff;}
-.hero p {font-size:1.02rem;color:#d9e2f7;margin:.85rem 0 0;max-width:620px;line-height:1.65;}
-.hero-tag {display:inline-block;margin-top:1.35rem;padding:.42rem .8rem;border:1px solid rgba(255,255,255,.2);border-radius:999px;color:#e3edff;font-size:.78rem;background:rgba(255,255,255,.08);}
-.section-kicker {color:#4969e8;font-size:.73rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:.3rem;}
-.section-title {font-family:'Manrope',sans-serif;font-size:1.55rem;font-weight:800;color:#17243b;letter-spacing:-.035em;margin:0 0 .35rem;}
-.helper {color:#718097;font-size:.92rem;margin-bottom:1.15rem;}
-div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {background:rgba(255,255,255,.88);border:1px solid #e3e9f2;border-radius:20px;box-shadow:0 8px 28px rgba(31,51,83,.045);}
-.stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"] > div {border-radius:12px!important;background:#fbfcff!important;border-color:#dce4ef!important;min-height:46px;}
-.stTextInput label,.stSelectbox label,.stNumberInput label {font-weight:650!important;color:#263752!important;}
-.stButton button[kind="primary"],.stFormSubmitButton button {border:0;border-radius:12px;background:linear-gradient(105deg,#4969e8,#6485f2);color:white;font-weight:750;min-height:48px;box-shadow:0 8px 18px rgba(73,105,232,.2);transition:transform .2s,box-shadow .2s;}
-.stButton button[kind="primary"]:hover,.stFormSubmitButton button:hover {transform:translateY(-2px);box-shadow:0 12px 24px rgba(73,105,232,.27);color:white;}
-[data-testid="stMetric"] {background:#fff;border:1px solid #e3e9f2;border-radius:17px;padding:1rem 1.1rem;box-shadow:0 6px 20px rgba(31,51,83,.04);}
-[data-testid="stMetricLabel"] {color:#718097!important;font-weight:650;}
-[data-testid="stMetricValue"] {color:#17243b!important;font-family:'Manrope',sans-serif;}
-div[data-testid="stExpander"] {background:#fff;border:1px solid #e3e9f2;border-radius:14px;}
-.stTabs [data-baseweb="tab-list"] {gap:8px;border-bottom:1px solid #e1e7f0;}
-.stTabs [data-baseweb="tab"] {font-weight:700;color:#718097;padding:12px 16px;}
-.stTabs [aria-selected="true"] {color:#4969e8!important;}
-.badge {display:inline-block;background:#edf1ff;color:#405ed0;border-radius:999px;padding:.18rem .62rem;font-size:.76rem;font-weight:700;}
-.footer {text-align:center;color:#8793a6;font-size:.82rem;padding:1.6rem 0 .5rem;border-top:1px solid #e1e7f0;margin-top:2.5rem;}
-@media(max-width:700px){.block-container{padding:1rem 1rem 2rem}.hero{padding:1.7rem 1.35rem;border-radius:20px}.hero p{font-size:.93rem}}
+
+:root {{
+  --ink: {p["ink"]};
+  --muted: {p["muted"]};
+  --bg: {p["bg"]};
+  --surface: {p["surface"]};
+  --surface-solid: {p["surface_solid"]};
+  --line: {p["line"]};
+  --accent: {p["accent"]};
+  --accent-2: {p["accent_2"]};
+}}
+
+.stApp {{
+  background:
+    radial-gradient(circle at 14% 12%, {p["aurora_1"]}, transparent 38%),
+    radial-gradient(circle at 86% 20%, {p["aurora_2"]}, transparent 42%),
+    radial-gradient(circle at 55% 92%, {p["aurora_3"]}, transparent 45%),
+    {p["bg"]};
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+}}
+
+/* Ambient floating bokeh fireflies (no petals) */
+.bokeh-layer {{
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}}
+.bokeh-orb {{
+  position: absolute;
+  bottom: -80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, {p["accent"]} 0%, rgba(255,255,255,0.08) 45%, transparent 72%);
+  filter: blur(1px);
+  opacity: 0;
+  animation: riseBokeh var(--dur, 18s) linear var(--delay, 0s) infinite;
+  animation-play-state: {anim_state};
+}}
+@keyframes riseBokeh {{
+  0% {{ transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }}
+  15% {{ opacity: var(--peak, 0.45); }}
+  50% {{ transform: translate3d(var(--drift, 28px), -52vh, 0) scale(1.05); opacity: var(--peak, 0.45); }}
+  85% {{ opacity: 0.16; }}
+  100% {{ transform: translate3d(calc(var(--drift, 28px) * -0.4), -112vh, 0) scale(0.8); opacity: 0; }}
+}}
+
+.block-container {{
+  position: relative;
+  z-index: 1;
+  max-width: 1140px;
+  padding-top: 1.6rem;
+  padding-bottom: 3rem;
+}}
+
+#MainMenu, footer {{ visibility: hidden; }}
+header[data-testid="stHeader"] {{ background: transparent; }}
+
+.hero {{
+  position: relative;
+  overflow: hidden;
+  padding: 2.5rem 2.6rem;
+  border-radius: 28px;
+  margin: 0 0 1.5rem;
+  color: #fff;
+  background: {p["hero"]};
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}}
+.hero:before {{
+  content: "";
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  right: -90px;
+  top: -180px;
+  box-shadow: 0 0 0 32px rgba(255, 255, 255, 0.03), 0 0 0 68px rgba(255, 255, 255, 0.02);
+}}
+.hero:after {{
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  right: 18%;
+  top: 28%;
+  box-shadow: 0 0 24px var(--accent);
+  animation: pulseOrb 3.8s ease-in-out infinite;
+  animation-play-state: {anim_state};
+}}
+@keyframes pulseOrb {{
+  0%, 100% {{ transform: translateY(0) scale(1); opacity: 0.7; }}
+  50% {{ transform: translateY(12px) scale(1.25); opacity: 1; }}
+}}
+
+.eyebrow {{
+  font-size: 0.76rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}}
+.hero h1 {{
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(2.1rem, 5vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  margin: 0;
+  color: #fff;
+}}
+.hero p {{
+  font-size: 1.02rem;
+  color: rgba(241, 245, 249, 0.84);
+  margin: 0.9rem 0 0;
+  max-width: 640px;
+  line-height: 1.65;
+}}
+.hero-tag {{
+  display: inline-block;
+  margin-top: 1.35rem;
+  padding: 0.44rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(8px);
+}}
+
+.section-kicker {{
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 0.28rem;
+}}
+.section-title {{
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  margin: 0 0 0.35rem;
+}}
+.helper {{
+  color: var(--muted);
+  font-size: 0.93rem;
+  margin-bottom: 1.1rem;
+}}
+
+div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {{
+  background: var(--surface) !important;
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}}
+div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
+  border-color: var(--accent) !important;
+}}
+
+.stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"] > div {{
+  border-radius: 12px !important;
+  background: rgba(11, 17, 32, 0.72) !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+  min-height: 46px;
+}}
+.stTextInput label, .stSelectbox label, .stNumberInput label {{
+  font-weight: 650 !important;
+  color: var(--ink) !important;
+}}
+
+.stButton button[kind="primary"], .stFormSubmitButton button {{
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: {p["btn"]} !important;
+  color: {p["btn_ink"]} !important;
+  font-weight: 800 !important;
+  min-height: 48px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}}
+.stButton button[kind="primary"]:hover, .stFormSubmitButton button:hover {{
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.36);
+}}
+
+[data-testid="stMetric"] {{
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+}}
+[data-testid="stMetricLabel"] {{ color: var(--muted) !important; font-weight: 650; }}
+[data-testid="stMetricValue"] {{ color: var(--ink) !important; font-family: 'Manrope', sans-serif; }}
+
+div[data-testid="stExpander"] {{
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}}
+.stTabs [data-baseweb="tab-list"] {{
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}}
+.stTabs [data-baseweb="tab"] {{
+  font-weight: 700;
+  color: var(--muted);
+  padding: 12px 18px;
+}}
+.stTabs [aria-selected="true"] {{
+  color: var(--accent) !important;
+}}
+
+.badge {{
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 0.18rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+}}
+.footer {{
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.84rem;
+  padding: 1.7rem 0 0.6rem;
+  border-top: 1px solid var(--line);
+  margin-top: 2.6rem;
+}}
+@media(max-width:700px) {{
+  .block-container {{ padding: 1rem 1rem 2rem; }}
+  .hero {{ padding: 1.7rem 1.35rem; border-radius: 20px; }}
+  .hero p {{ font-size: 0.94rem; }}
+}}
 </style>
 """
-st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+
+
+def render_bokeh_layer() -> None:
+    """Ambient golden/aurora bokeh fireflies behind the UI."""
+    orbs = [
+        ("6%", "16s", "0s", "28px", "14px", "0.35"),
+        ("18%", "22s", "-5s", "-24px", "22px", "0.28"),
+        ("31%", "19s", "-9s", "34px", "10px", "0.45"),
+        ("47%", "25s", "-3s", "-18px", "28px", "0.22"),
+        ("62%", "17s", "-12s", "26px", "12px", "0.40"),
+        ("75%", "23s", "-7s", "-32px", "20px", "0.30"),
+        ("86%", "20s", "-2s", "18px", "16px", "0.38"),
+        ("94%", "24s", "-14s", "-22px", "11px", "0.33"),
+    ]
+    nodes = "".join(
+        f'<span class="bokeh-orb" style="left:{l};width:{s};height:{s};--dur:{d};--delay:{dl};--drift:{dr};--peak:{pk};"></span>'
+        for l, d, dl, dr, s, pk in orbs
+    )
+    st.markdown(f'<div class="bokeh-layer">{nodes}</div>', unsafe_allow_html=True)
 
 
 # ----------------------------- UI pieces ---------------------------------
-def render_header() -> None:
-    """Original SkillNova hero with a subtle orbital visual identity."""
-    st.markdown("""
-    <section class="hero">
-      <div class="eyebrow">YOUR PERSONAL LEARNING ATLAS</div>
-      <h1>SkillNova <span style="color:#a7e7d3">AI</span></h1>
-      <p>Turn your ambition into a clear, achievable learning journey. Build skills with a roadmap shaped around your goals, level and time.</p>
-      <span class="hero-tag">✦ Learn with direction · Grow with confidence</span>
-    </section>
-    """, unsafe_allow_html=True)
+def render_header(palette_name: str, accent_2: str) -> None:
+    """SkillNova hero with aurora-bokeh identity."""
+    st.markdown(
+        f"""
+        <section class="hero">
+          <div class="eyebrow">YOUR PERSONAL LEARNING ATLAS · {palette_name.upper()}</div>
+          <h1>SkillNova <span style="color:{accent_2}">AI</span></h1>
+          <p>Turn your ambition into a clear, achievable learning journey. Build skills with a roadmap shaped around your goals, level and time.</p>
+          <span class="hero-tag">✦ Learn with direction · Grow with confidence</span>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_theme_bar() -> tuple[str, bool]:
+    """Compact interactive theme switcher & motion toggle."""
+    st.session_state.setdefault("palette_name", "Midnight Gold")
+    st.session_state.setdefault("motion_enabled", True)
+
+    c1, c2, c3 = st.columns([3, 1.3, 1.2])
+    with c1:
+        palette_name = st.selectbox(
+            "Theme palette",
+            list(PALETTES.keys()),
+            index=list(PALETTES.keys()).index(st.session_state["palette_name"]),
+            label_visibility="collapsed",
+        )
+        st.session_state["palette_name"] = palette_name
+    with c2:
+        motion_enabled = st.toggle("Ambient motion", value=st.session_state["motion_enabled"])
+        st.session_state["motion_enabled"] = motion_enabled
+    with c3:
+        st.caption(f"Palette: **{palette_name}**")
+    return palette_name, motion_enabled
+
 
 def render_sidebar():
     """Main-page goal builder. Returns the submitted roadmap preferences."""
-    st.markdown('<div class="section-kicker">START YOUR JOURNEY</div><div class="section-title">Design your learning path</div><div class="helper">Tell us what you want to learn. SkillNova will map out the next steps.</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-kicker">START YOUR JOURNEY</div>'
+        '<div class="section-title">Design your learning path</div>'
+        '<div class="helper">Tell us what you want to learn. SkillNova will map out the next steps.</div>',
+        unsafe_allow_html=True,
+    )
     with st.form("roadmap_form"):
-        skill = st.text_input("What skill do you want to master?", placeholder="e.g. Python, UI/UX design, data science", max_chars=80)
+        skill = st.text_input(
+            "What skill do you want to master?",
+            placeholder="e.g. Python, UI/UX design, data science",
+            max_chars=80,
+        )
         c1, c2 = st.columns(2)
         with c1:
             level = st.selectbox("Your current level", LEVELS)
@@ -92,6 +418,7 @@ def render_sidebar():
         submitted = st.form_submit_button("Build my learning roadmap  →", use_container_width=True, type="primary")
     st.caption("A practical plan with weekly milestones, curated resources and projects.")
     return submitted, skill, level, int(duration), unit, float(hours)
+
 
 def render_metrics(roadmap: dict) -> None:
     """Three metric cards: weeks, hours, projects."""
@@ -224,8 +551,8 @@ def render_welcome() -> None:
     with st.container(border=True):
         st.markdown("### 👋 Welcome")
         st.markdown(
-            "1. Fill in the form on the left 📝\n"
-            "2. Click **Generate Roadmap** ✨\n"
+            "1. Fill in the form above 📝\n"
+            "2. Click **Build my learning roadmap** ✨\n"
             "3. Follow the plan and tick tasks as you finish them ✅"
         )
 
@@ -249,16 +576,21 @@ def handle_submit(skill: str, level: str, duration: int, unit: str, hours: float
         st.error("❌ Something unexpected went wrong. Please try again.")
         return
 
-    clear_task_state()  # fresh checkboxes for the new roadmap
+    clear_task_state()
     st.session_state["roadmap"] = roadmap
     st.session_state["meta"] = {"skill": skill.strip(), "level": level, "hours": hours}
     st.balloons()
 
 
 def main() -> None:
-    render_header()
-    submitted, skill, level, duration, unit, hours = render_sidebar()
+    palette_name, motion_enabled = render_theme_bar()
+    st.markdown(build_css(palette_name, motion_enabled), unsafe_allow_html=True)
+    render_bokeh_layer()
 
+    palette = PALETTES[palette_name]
+    render_header(palette_name, palette["accent_2"])
+
+    submitted, skill, level, duration, unit, hours = render_sidebar()
     if submitted:
         handle_submit(skill, level, duration, unit, hours)
 
