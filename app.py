@@ -399,24 +399,29 @@ def render_motes() -> None:
 
 
 def render_toolbar() -> tuple[str, bool]:
-    st.session_state.setdefault("palette_name", "Porcelain Cobalt")
+    palette_names = list(PALETTES.keys())
+    saved_palette = st.session_state.get("palette_name", palette_names[0])
+    if saved_palette not in PALETTES:
+        saved_palette = palette_names[0]
+        st.session_state["palette_name"] = saved_palette
+
     st.session_state.setdefault("motion_on", True)
     c1, c2, c3 = st.columns([2.2, 1.5, 5.3])
     with c1:
         palette = st.selectbox(
             "Theme",
-            list(PALETTES.keys()),
-            index=list(PALETTES.keys()).index(st.session_state["palette_name"]),
+            palette_names,
+            index=palette_names.index(saved_palette),
+            key="palette_selector",
             label_visibility="collapsed",
         )
         st.session_state["palette_name"] = palette
     with c2:
-        motion = st.checkbox("3D Motion", value=st.session_state["motion_on"])
+        motion = st.checkbox("3D Motion", value=st.session_state["motion_on"], key="motion_selector")
         st.session_state["motion_on"] = motion
     with c3:
         st.caption("Interactive 3D Atlas · Hover cards & hero for depth")
     return palette, motion
-
 
 def render_header(palette_name: str) -> None:
     orb = PALETTES[palette_name]["orb"]
