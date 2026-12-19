@@ -56,15 +56,47 @@ CUSTOM_CSS = """
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 20% 25%, rgba(139, 92, 246, 0.20), transparent 36%),
-    radial-gradient(circle at 80% 22%, rgba(226, 190, 120, 0.15), transparent 34%),
-    radial-gradient(circle at 55% 78%, rgba(56, 189, 248, 0.13), transparent 38%);
+    radial-gradient(circle at 20% 25%, rgba(139, 92, 246, 0.22), transparent 36%),
+    radial-gradient(circle at 80% 22%, rgba(226, 190, 120, 0.16), transparent 34%),
+    radial-gradient(circle at 55% 78%, rgba(56, 189, 248, 0.14), transparent 38%);
   filter: blur(48px);
   animation: auroraShift 20s ease-in-out infinite alternate;
 }
 @keyframes auroraShift {
   0% { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(3%, -2%, 0) scale(1.06); }
+  50% { transform: translate3d(-3%, 2%, 0) scale(1.06); }
+  100% { transform: translate3d(3%, -2%, 0) scale(1.04); }
+}
+
+/* Subtle Comet Streak */
+.comet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.comet {
+  position: absolute;
+  top: 14%;
+  left: -18%;
+  width: 170px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(245, 220, 164, 0.85), rgba(167, 139, 250, 0.5), transparent);
+  transform: rotate(16deg);
+  opacity: 0;
+  animation: cometSweep 11s ease-in-out infinite;
+}
+.comet.c2 {
+  top: 62%;
+  animation-delay: 5.5s;
+  width: 130px;
+}
+@keyframes cometSweep {
+  0% { left: -20%; opacity: 0; }
+  8% { opacity: 0.75; }
+  36% { left: 115%; opacity: 0; }
+  100% { left: 115%; opacity: 0; }
 }
 
 .grid-floor {
@@ -82,6 +114,11 @@ CUSTOM_CSS = """
   transform: perspective(700px) rotateX(68deg);
   mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent 82%);
   -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent 82%);
+  animation: gridDrift 18s linear infinite;
+}
+@keyframes gridDrift {
+  from { background-position: 0 0; }
+  to { background-position: 0 60px; }
 }
 
 .prism-layer {
@@ -115,10 +152,16 @@ CUSTOM_CSS = """
 #MainMenu, footer { visibility: hidden; }
 header[data-testid="stHeader"] { background: transparent; }
 
+@keyframes settleUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* ---------------- Hero with Roadmap Path Visual ---------------- */
 .hero-scene {
   perspective: 1400px;
   margin-bottom: 1.35rem;
+  animation: settleUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .hero-card {
   position: relative;
@@ -133,6 +176,22 @@ header[data-testid="stHeader"] { background: transparent; }
   border: 1px solid var(--line);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   transition: transform 0.35s ease, border-color 0.3s ease;
+}
+.hero-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -45%;
+  width: 45%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), var(--violet), transparent);
+  animation: topSweep 5.5s ease-in-out infinite;
+}
+@keyframes topSweep {
+  0% { left: -45%; opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { left: 115%; opacity: 0; }
 }
 .hero-card:hover {
   transform: translateY(-2px);
@@ -189,9 +248,14 @@ header[data-testid="stHeader"] { background: transparent; }
   padding: 0.32rem 0.72rem;
   border-radius: 999px;
   white-space: nowrap;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.hero-chip:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
 }
 
-/* Animated Roadmap Path Visual */
+/* Animated Roadmap Path Visual with Travelling Beam */
 .path-visual {
   position: relative;
   display: flex;
@@ -201,8 +265,37 @@ header[data-testid="stHeader"] { background: transparent; }
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(226, 190, 120, 0.22);
+  overflow: hidden;
+}
+.path-beam {
+  position: absolute;
+  left: 1.6rem;
+  top: 1.4rem;
+  bottom: 1.4rem;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(226, 190, 120, 0.2), rgba(167, 139, 250, 0.45), rgba(56, 189, 248, 0.2));
+}
+.path-beam::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 6px;
+  height: 26px;
+  border-radius: 999px;
+  background: #f5dca4;
+  box-shadow: 0 0 14px #f5dca4;
+  animation: beamDrop 3.6s ease-in-out infinite;
+}
+@keyframes beamDrop {
+  0% { top: 0%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 88%; opacity: 0; }
 }
 .path-step {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -211,7 +304,7 @@ header[data-testid="stHeader"] { background: transparent; }
   color: var(--ink);
   padding: 0.55rem 0.8rem;
   border-radius: 12px;
-  background: rgba(12, 16, 30, 0.75);
+  background: rgba(12, 16, 30, 0.78);
   border: 1px solid rgba(255, 255, 255, 0.09);
   animation: floatStep 4.8s ease-in-out infinite;
 }
@@ -224,12 +317,17 @@ header[data-testid="stHeader"] { background: transparent; }
   background: var(--gold);
   box-shadow: 0 0 12px rgba(226, 190, 120, 0.85);
   flex-shrink: 0;
+  animation: dotPulse 2.8s ease-in-out infinite;
 }
-.s2 .p-dot { background: var(--violet); box-shadow: 0 0 12px rgba(167, 139, 250, 0.85); }
-.s3 .p-dot { background: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.85); }
+.s2 .p-dot { background: var(--violet); box-shadow: 0 0 12px rgba(167, 139, 250, 0.85); animation-delay: 0.5s; }
+.s3 .p-dot { background: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.85); animation-delay: 1s; }
 @keyframes floatStep {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
+}
+@keyframes dotPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.28); }
 }
 
 /* ---------------- Section Titles ---------------- */
@@ -255,13 +353,22 @@ header[data-testid="stHeader"] { background: transparent; }
   margin-bottom: 0.95rem;
 }
 
-/* ---------------- Cards & Inputs ---------------- */
+/* ---------------- Cards, Sheen & Inputs ---------------- */
 div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {
+  position: relative;
+  overflow: hidden;
   background: var(--surface) !important;
   backdrop-filter: blur(16px);
   border: 1px solid var(--line) !important;
   border-radius: 20px !important;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+  animation: settleUp 0.55s ease both;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+div[data-testid="stVerticalBlockBorderWrapper"]:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-glow) !important;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.42), 0 0 22px rgba(167, 139, 250, 0.12);
 }
 
 .stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"] > div {
@@ -270,6 +377,11 @@ div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {
   border-color: rgba(255, 255, 255, 0.14) !important;
   color: var(--ink) !important;
   min-height: 46px;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.stTextInput input:focus, .stNumberInput input:focus {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 0 1px var(--gold), 0 0 14px rgba(226, 190, 120, 0.2) !important;
 }
 .stTextInput div[data-testid="InputInstructions"] {
   font-size: 0.74rem !important;
@@ -286,9 +398,16 @@ div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {
   border: 1px solid rgba(245, 220, 164, 0.38) !important;
   border-radius: 13px !important;
   background: linear-gradient(110deg, #b88b3d 0%, #f0d59c 45%, #a78bfa 100%) !important;
+  background-size: 220% auto !important;
   color: #090c14 !important;
   font-weight: 800 !important;
   min-height: 48px;
+  transition: background-position 0.4s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.stButton button[kind="primary"]:hover, .stFormSubmitButton button:hover {
+  background-position: right center !important;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(226, 190, 120, 0.28);
 }
 
 [data-testid="stMetric"] {
@@ -296,6 +415,11 @@ div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 0.9rem 1rem;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+[data-testid="stMetric"]:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
 }
 [data-testid="stMetricLabel"] { color: var(--muted) !important; font-weight: 600; font-size: 0.82rem; }
 [data-testid="stMetricValue"] {
@@ -335,33 +459,43 @@ div[data-testid="stExpander"] {
 
 /* ---------------- Mobile Refinements ---------------- */
 @media (max-width: 820px) {
-  .block-container {
-    padding: 0.7rem 0.8rem 2.6rem !important;
-  }
+  .block-container { padding: 0.7rem 0.8rem 2.6rem !important; }
   .hero-card {
     grid-template-columns: 1fr;
     gap: 1rem;
     padding: 1.35rem 1.15rem;
     border-radius: 20px;
   }
-  .hero-card p {
-    font-size: 0.9rem;
-    line-height: 1.52;
-  }
-  .hero-badges {
-    gap: 0.4rem;
-    margin-top: 0.85rem;
-  }
-  .hero-chip {
-    font-size: 0.69rem;
-    padding: 0.25rem 0.58rem;
-  }
+  .hero-card p { font-size: 0.9rem; line-height: 1.52; }
+  .hero-badges { gap: 0.4rem; margin-top: 0.85rem; }
+  .hero-chip { font-size: 0.69rem; padding: 0.25rem 0.58rem; }
   .path-visual {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 0.45rem;
     padding: 0.65rem;
     border-radius: 14px;
+  }
+  .path-beam {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 2px;
+  }
+  .path-beam::after {
+    left: 0;
+    top: -2px;
+    width: 36px;
+    height: 6px;
+    animation: beamSlideX 3.6s ease-in-out infinite;
+  }
+  @keyframes beamSlideX {
+    0% { left: 0%; opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { left: 86%; opacity: 0; }
   }
   .path-step {
     flex-direction: column;
@@ -373,9 +507,7 @@ div[data-testid="stExpander"] {
     border-radius: 10px;
     animation: none;
   }
-  .prism-layer {
-    display: none;
-  }
+  .prism-layer, .comet-layer { display: none; }
 }
 </style>
 """
@@ -396,6 +528,7 @@ def render_background_layers() -> None:
     st.markdown(
         f"""
         <div class="aurora-bg"></div>
+        <div class="comet-layer"><span class="comet"></span><span class="comet c2"></span></div>
         <div class="grid-floor"></div>
         <div class="prism-layer">{prism_html}</div>
         """,
@@ -419,6 +552,7 @@ def render_header() -> None:
               </div>
             </div>
             <div class="path-visual" aria-hidden="true">
+              <div class="path-beam"></div>
               <div class="path-step s1"><span class="p-dot"></span><span>Define Goal</span></div>
               <div class="path-step s2"><span class="p-dot"></span><span>Milestones</span></div>
               <div class="path-step s3"><span class="p-dot"></span><span>Projects</span></div>
