@@ -31,8 +31,8 @@ CUSTOM_CSS = """
 
 :root {
   --bg: #070912;
-  --surface: rgba(15, 20, 36, 0.74);
-  --surface-strong: rgba(20, 26, 46, 0.90);
+  --surface: rgba(15, 20, 36, 0.78);
+  --surface-strong: rgba(20, 26, 46, 0.92);
   --line: rgba(216, 179, 106, 0.24);
   --line-glow: rgba(167, 139, 250, 0.52);
   --ink: #f8f5ee;
@@ -56,63 +56,51 @@ CUSTOM_CSS = """
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 20% 25%, rgba(139, 92, 246, 0.22), transparent 36%),
-    radial-gradient(circle at 80% 22%, rgba(226, 190, 120, 0.16), transparent 34%),
-    radial-gradient(circle at 55% 78%, rgba(56, 189, 248, 0.15), transparent 38%),
-    radial-gradient(circle at 18% 82%, rgba(236, 72, 153, 0.11), transparent 32%);
+    radial-gradient(circle at 20% 25%, rgba(139, 92, 246, 0.20), transparent 36%),
+    radial-gradient(circle at 80% 22%, rgba(226, 190, 120, 0.15), transparent 34%),
+    radial-gradient(circle at 55% 78%, rgba(56, 189, 248, 0.13), transparent 38%);
   filter: blur(48px);
   animation: auroraShift 20s ease-in-out infinite alternate;
 }
 @keyframes auroraShift {
-  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-  50% { transform: translate3d(-4%, 3%, 0) scale(1.08) rotate(3deg); }
-  100% { transform: translate3d(4%, -3%, 0) scale(1.04) rotate(-3deg); }
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(3%, -2%, 0) scale(1.06); }
 }
 
-/* Subtle 3D Grid Floor Horizon */
 .grid-floor {
   position: fixed;
   left: -50%;
   right: -50%;
   bottom: -18vh;
-  height: 55vh;
+  height: 52vh;
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(to right, rgba(226, 190, 120, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(167, 139, 250, 0.08) 1px, transparent 1px);
-  background-size: 64px 64px;
+    linear-gradient(to right, rgba(226, 190, 120, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(167, 139, 250, 0.07) 1px, transparent 1px);
+  background-size: 60px 60px;
   transform: perspective(700px) rotateX(68deg);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 82%);
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 82%);
-  animation: gridScroll 16s linear infinite;
-}
-@keyframes gridScroll {
-  from { background-position: 0 0; }
-  to { background-position: 0 64px; }
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent 82%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.65), transparent 82%);
 }
 
-/* Floating 3D Geometric Prisms (Zero Petals) */
 .prism-layer {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  perspective: 1200px;
   overflow: hidden;
 }
 .prism-3d {
   position: absolute;
-  border: 1px solid rgba(226, 190, 120, 0.25);
-  background: linear-gradient(135deg, rgba(226, 190, 120, 0.07), rgba(167, 139, 250, 0.05));
-  box-shadow: 0 0 22px rgba(167, 139, 250, 0.12);
-  transform-style: preserve-3d;
+  border: 1px solid rgba(226, 190, 120, 0.22);
+  background: linear-gradient(135deg, rgba(226, 190, 120, 0.06), rgba(167, 139, 250, 0.04));
   animation: floatPrism var(--dur, 20s) ease-in-out var(--delay, 0s) infinite;
 }
 @keyframes floatPrism {
-  0% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg); opacity: 0.2; }
-  50% { transform: translate3d(var(--dx, 24px), var(--dy, -36px), 50px) rotateX(180deg) rotateY(140deg) rotateZ(45deg); opacity: 0.48; }
-  100% { transform: translate3d(0, 0, 0) rotateX(360deg) rotateY(280deg) rotateZ(90deg); opacity: 0.2; }
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.18; }
+  50% { transform: translate3d(var(--dx, 18px), var(--dy, -28px), 0) rotate(160deg); opacity: 0.42; }
+  100% { transform: translate3d(0, 0, 0) rotate(320deg); opacity: 0.18; }
 }
 
 /* ---------------- Main Container ---------------- */
@@ -120,8 +108,8 @@ CUSTOM_CSS = """
   position: relative;
   z-index: 2;
   max-width: 1140px;
-  padding-top: 1.5rem;
-  padding-bottom: 3.5rem;
+  padding-top: 1.25rem;
+  padding-bottom: 3rem;
 }
 
 #MainMenu, footer { visibility: hidden; }
@@ -129,59 +117,47 @@ header[data-testid="stHeader"] { background: transparent; }
 
 /* ---------------- Hero with Roadmap Path Visual ---------------- */
 .hero-scene {
-  perspective: 1500px;
-  margin-bottom: 1.7rem;
+  perspective: 1400px;
+  margin-bottom: 1.35rem;
 }
 .hero-card {
   position: relative;
   display: grid;
   grid-template-columns: 1.38fr 0.62fr;
   align-items: center;
-  gap: 1.6rem;
+  gap: 1.5rem;
   overflow: hidden;
-  padding: 2.55rem 2.75rem;
-  border-radius: 26px;
-  background: linear-gradient(135deg, rgba(16, 21, 38, 0.92) 0%, rgba(27, 24, 54, 0.88) 55%, rgba(36, 30, 32, 0.90) 100%);
+  padding: 2.35rem 2.6rem;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(16, 21, 38, 0.94) 0%, rgba(27, 24, 54, 0.90) 58%, rgba(36, 30, 32, 0.92) 100%);
   border: 1px solid var(--line);
-  box-shadow:
-    0 30px 70px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  transform-style: preserve-3d;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.4s ease;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: transform 0.35s ease, border-color 0.3s ease;
 }
 .hero-card:hover {
-  transform: rotateX(2.5deg) rotateY(-2.5deg) translateY(-3px);
+  transform: translateY(-2px);
   border-color: var(--line-glow);
-  box-shadow:
-    0 38px 82px rgba(0, 0, 0, 0.64),
-    0 0 36px rgba(167, 139, 250, 0.16);
-}
-.hero-copy {
-  position: relative;
-  z-index: 2;
-  transform: translateZ(24px);
 }
 .kicker-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.19em;
+  gap: 0.4rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   font-weight: 700;
   color: var(--gold);
-  border: 1px solid rgba(226, 190, 120, 0.34);
+  border: 1px solid rgba(226, 190, 120, 0.32);
   background: rgba(226, 190, 120, 0.08);
-  padding: 0.36rem 0.88rem;
+  padding: 0.32rem 0.78rem;
   border-radius: 999px;
-  margin-bottom: 0.95rem;
+  margin-bottom: 0.8rem;
 }
 .hero-card h1 {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: clamp(2.65rem, 5.2vw, 4rem);
+  font-size: clamp(2.35rem, 5vw, 3.8rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.02;
+  line-height: 1.03;
   margin: 0;
   color: var(--ink);
 }
@@ -193,26 +169,26 @@ header[data-testid="stHeader"] { background: transparent; }
   font-style: italic;
 }
 .hero-card p {
-  margin: 0.9rem 0 0;
+  margin: 0.75rem 0 0;
   max-width: 580px;
   color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.68;
+  font-size: 0.96rem;
+  line-height: 1.6;
 }
 .hero-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-top: 1.4rem;
+  gap: 0.5rem;
+  margin-top: 1.15rem;
 }
 .hero-chip {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   color: var(--ink);
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 0.4rem 0.85rem;
-  border-radius: 10px;
-  backdrop-filter: blur(8px);
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 /* Animated Roadmap Path Visual */
@@ -220,189 +196,186 @@ header[data-testid="stHeader"] { background: transparent; }
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
-  padding: 1.35rem 1.2rem;
-  border-radius: 20px;
+  gap: 0.75rem;
+  padding: 1.15rem;
+  border-radius: 18px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(226, 190, 120, 0.24);
-  backdrop-filter: blur(12px);
-  transform: translateZ(34px);
-}
-.path-line {
-  position: absolute;
-  left: 1.92rem;
-  top: 2.2rem;
-  bottom: 2.2rem;
-  width: 2px;
-  background: linear-gradient(180deg, #e2be78, #a78bfa, #38bdf8);
-  opacity: 0.5;
+  border: 1px solid rgba(226, 190, 120, 0.22);
 }
 .path-step {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  font-size: 0.9rem;
+  gap: 0.7rem;
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--ink);
-  padding: 0.62rem 0.9rem;
-  border-radius: 13px;
-  background: rgba(12, 16, 30, 0.72);
+  padding: 0.55rem 0.8rem;
+  border-radius: 12px;
+  background: rgba(12, 16, 30, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.09);
   animation: floatStep 4.8s ease-in-out infinite;
 }
-.path-step.s2 { animation-delay: 0.65s; }
-.path-step.s3 { animation-delay: 1.3s; }
+.path-step.s2 { animation-delay: 0.6s; }
+.path-step.s3 { animation-delay: 1.2s; }
 .p-dot {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--gold);
-  box-shadow: 0 0 14px rgba(226, 190, 120, 0.85);
+  box-shadow: 0 0 12px rgba(226, 190, 120, 0.85);
   flex-shrink: 0;
 }
-.s2 .p-dot { background: var(--violet); box-shadow: 0 0 14px rgba(167, 139, 250, 0.85); }
-.s3 .p-dot { background: var(--cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.85); }
+.s2 .p-dot { background: var(--violet); box-shadow: 0 0 12px rgba(167, 139, 250, 0.85); }
+.s3 .p-dot { background: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.85); }
 @keyframes floatStep {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); border-color: rgba(226, 190, 120, 0.42); }
+  50% { transform: translateY(-4px); }
 }
 
 /* ---------------- Section Titles ---------------- */
 .sec-eyebrow {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   color: var(--gold);
   font-weight: 700;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.2rem;
 }
 .sec-title {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 2.05rem;
+  font-size: clamp(1.65rem, 4.5vw, 2.1rem);
   font-weight: 700;
   color: var(--ink);
-  line-height: 1.08;
-  margin: 0 0 0.3rem;
+  line-height: 1.1;
+  margin: 0 0 0.25rem;
 }
 .sec-sub {
   color: var(--muted);
-  font-size: 0.93rem;
-  margin-bottom: 1.15rem;
+  font-size: 0.88rem;
+  margin-bottom: 0.95rem;
 }
 
-/* ---------------- Interactive Glass Cards ---------------- */
+/* ---------------- Cards & Inputs ---------------- */
 div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {
   background: var(--surface) !important;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(16px);
   border: 1px solid var(--line) !important;
-  border-radius: 22px !important;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
-}
-div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-  transform: perspective(1000px) translateY(-4px) rotateX(1.2deg);
-  border-color: var(--line-glow) !important;
-  box-shadow: 0 26px 52px rgba(0, 0, 0, 0.46), 0 0 24px rgba(167, 139, 250, 0.14);
+  border-radius: 20px !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
 }
 
 .stTextInput input, .stNumberInput input, .stSelectbox div[data-baseweb="select"] > div {
   border-radius: 12px !important;
-  background: rgba(8, 11, 20, 0.84) !important;
+  background: rgba(8, 11, 20, 0.86) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
   color: var(--ink) !important;
   min-height: 46px;
 }
-.stTextInput input:focus, .stNumberInput input:focus {
-  border-color: var(--gold) !important;
-  box-shadow: 0 0 0 1px var(--gold), 0 0 16px rgba(226, 190, 120, 0.22) !important;
+.stTextInput div[data-testid="InputInstructions"] {
+  font-size: 0.74rem !important;
+  color: var(--muted) !important;
+  margin-top: 0.25rem !important;
 }
 .stTextInput label, .stSelectbox label, .stNumberInput label {
   font-weight: 600 !important;
   color: var(--ink) !important;
+  font-size: 0.88rem !important;
 }
 
-/* Shimmer Primary Button */
 .stButton button[kind="primary"], .stFormSubmitButton button {
-  border: 1px solid rgba(245, 220, 164, 0.4) !important;
+  border: 1px solid rgba(245, 220, 164, 0.38) !important;
   border-radius: 13px !important;
-  background: linear-gradient(110deg, #b88b3d 0%, #f0d59c 35%, #a78bfa 70%, #b88b3d 100%) !important;
-  background-size: 240% auto !important;
+  background: linear-gradient(110deg, #b88b3d 0%, #f0d59c 45%, #a78bfa 100%) !important;
   color: #090c14 !important;
   font-weight: 800 !important;
-  letter-spacing: 0.02em;
-  min-height: 49px;
-  box-shadow: 0 12px 28px rgba(167, 139, 250, 0.25);
-  transition: background-position 0.45s ease, transform 0.22s ease, box-shadow 0.22s ease;
-}
-.stButton button[kind="primary"]:hover, .stFormSubmitButton button:hover {
-  background-position: right center !important;
-  transform: translateY(-2px) scale(1.01);
-  box-shadow: 0 18px 36px rgba(226, 190, 120, 0.34);
+  min-height: 48px;
 }
 
-/* Metric Cards */
 [data-testid="stMetric"] {
   background: var(--surface-strong);
   border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 1.05rem 1.2rem;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-  transition: transform 0.26s ease, border-color 0.26s ease;
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
 }
-[data-testid="stMetric"]:hover {
-  transform: translateY(-4px);
-  border-color: var(--gold);
-}
-[data-testid="stMetricLabel"] { color: var(--muted) !important; font-weight: 600; }
+[data-testid="stMetricLabel"] { color: var(--muted) !important; font-weight: 600; font-size: 0.82rem; }
 [data-testid="stMetricValue"] {
   font-family: 'Cormorant Garamond', Georgia, serif !important;
-  font-size: 2.2rem !important;
+  font-size: 1.95rem !important;
   color: var(--gold) !important;
 }
 
 div[data-testid="stExpander"] {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: 14px;
 }
-
-.stTabs [data-baseweb="tab-list"] {
-  gap: 8px;
-  border-bottom: 1px solid var(--line);
-}
-.stTabs [data-baseweb="tab"] {
-  font-weight: 700;
-  color: var(--muted);
-  padding: 12px 18px;
-}
-.stTabs [aria-selected="true"] {
-  color: var(--gold) !important;
-}
+.stTabs [data-baseweb="tab-list"] { gap: 6px; border-bottom: 1px solid var(--line); }
+.stTabs [data-baseweb="tab"] { font-weight: 700; color: var(--muted); padding: 10px 14px; }
+.stTabs [aria-selected="true"] { color: var(--gold) !important; }
 
 .badge {
   display: inline-block;
   background: rgba(167, 139, 250, 0.14);
-  border: 1px solid rgba(167, 139, 250, 0.34);
+  border: 1px solid rgba(167, 139, 250, 0.32);
   color: #ddd6fe;
   border-radius: 999px;
-  padding: 0.16rem 0.65rem;
-  font-size: 0.75rem;
+  padding: 0.14rem 0.6rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
 .classic-footer {
   text-align: center;
   color: var(--muted);
-  font-size: 0.82rem;
-  padding: 1.7rem 0 0.5rem;
+  font-size: 0.8rem;
+  padding: 1.5rem 0 0.5rem;
   border-top: 1px solid var(--line);
-  margin-top: 2.8rem;
+  margin-top: 2.4rem;
 }
 
-@media(max-width: 820px) {
-  .hero-card { grid-template-columns: 1fr; padding: 1.8rem 1.4rem; }
+/* ---------------- Mobile Refinements ---------------- */
+@media (max-width: 820px) {
+  .block-container {
+    padding: 0.7rem 0.8rem 2.6rem !important;
+  }
+  .hero-card {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1.35rem 1.15rem;
+    border-radius: 20px;
+  }
+  .hero-card p {
+    font-size: 0.9rem;
+    line-height: 1.52;
+  }
+  .hero-badges {
+    gap: 0.4rem;
+    margin-top: 0.85rem;
+  }
+  .hero-chip {
+    font-size: 0.69rem;
+    padding: 0.25rem 0.58rem;
+  }
+  .path-visual {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+    padding: 0.65rem;
+    border-radius: 14px;
+  }
+  .path-step {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 0.32rem;
+    font-size: 0.72rem;
+    padding: 0.5rem 0.35rem;
+    border-radius: 10px;
+    animation: none;
+  }
+  .prism-layer {
+    display: none;
+  }
 }
 </style>
 """
@@ -410,14 +383,11 @@ st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 
 def render_background_layers() -> None:
-    """Aurora mesh, perspective grid floor, and floating geometric prisms."""
     prisms = [
-        ("7%", "18%", "22px", "19s", "0s", "28px", "-36px"),
-        ("88%", "20%", "30px", "23s", "-4s", "-30px", "32px"),
-        ("16%", "74%", "18px", "17s", "-7s", "34px", "-28px"),
-        ("82%", "76%", "26px", "21s", "-2s", "-24px", "-38px"),
-        ("48%", "12%", "16px", "20s", "-9s", "20px", "24px"),
-        ("62%", "84%", "14px", "18s", "-5s", "-18px", "-26px"),
+        ("7%", "18%", "22px", "19s", "0s", "24px", "-32px"),
+        ("88%", "20%", "28px", "23s", "-4s", "-26px", "28px"),
+        ("16%", "74%", "18px", "17s", "-7s", "30px", "-24px"),
+        ("82%", "76%", "24px", "21s", "-2s", "-22px", "-34px"),
     ]
     prism_html = "".join(
         f'<span class="prism-3d" style="left:{l};top:{t};width:{s};height:{s};--dur:{d};--delay:{dl};--dx:{dx};--dy:{dy};"></span>'
@@ -441,18 +411,17 @@ def render_header() -> None:
             <div class="hero-copy">
               <div class="kicker-pill">✦ Your Personal Learning Atlas</div>
               <h1>SkillNova <span>AI</span></h1>
-              <p>Transform any ambition into an actionable, milestone-driven curriculum shaped around your current level, timeline, and daily focus.</p>
+              <p>Transform any ambition into a clear, milestone-driven curriculum shaped around your level, timeline, and daily focus.</p>
               <div class="hero-badges">
-                <span class="hero-chip">Phased Weekly Plans</span>
-                <span class="hero-chip">Curated Resources</span>
-                <span class="hero-chip">Progress Tracking</span>
+                <span class="hero-chip">Weekly Plans</span>
+                <span class="hero-chip">Resources</span>
+                <span class="hero-chip">Progress</span>
               </div>
             </div>
             <div class="path-visual" aria-hidden="true">
-              <div class="path-line"></div>
               <div class="path-step s1"><span class="p-dot"></span><span>Define Goal</span></div>
-              <div class="path-step s2"><span class="p-dot"></span><span>Weekly Milestones</span></div>
-              <div class="path-step s3"><span class="p-dot"></span><span>Build Projects</span></div>
+              <div class="path-step s2"><span class="p-dot"></span><span>Milestones</span></div>
+              <div class="path-step s3"><span class="p-dot"></span><span>Projects</span></div>
             </div>
           </section>
         </div>
@@ -471,7 +440,7 @@ def render_goal_builder():
     with st.form("roadmap_form"):
         skill = st.text_input(
             "What skill do you want to master?",
-            placeholder="e.g. System Design, PostgreSQL, UI/UX Architecture",
+            placeholder="e.g. Python, UI/UX, SQL",
             max_chars=80,
         )
         c1, c2 = st.columns(2)
