@@ -212,6 +212,15 @@ header[data-testid="stHeader"] { background: transparent; }
   animation: drawPath 3.2s var(--ease) 0.4s forwards;
 }
 @keyframes drawPath { to { stroke-dashoffset: 0; } }
+.node-group { cursor: pointer; }
+.node-group:hover .node {
+  transform: scale(1.32);
+  fill: #eef2ff;
+  filter: drop-shadow(0 0 8px rgba(79, 70, 229, 0.45));
+}
+.node-group:hover .path-label {
+  fill: var(--indigo);
+}
 .node {
   fill: #fff;
   stroke: var(--indigo);
@@ -219,6 +228,7 @@ header[data-testid="stHeader"] { background: transparent; }
   transform-box: fill-box;
   transform-origin: center;
   transform: scale(0);
+  transition: transform 0.25s var(--ease), fill 0.25s, filter 0.25s;
   animation: pop 0.6s cubic-bezier(.3, 1.6, .5, 1) forwards;
 }
 .node.n1 { animation-delay: 0.5s; }
@@ -246,6 +256,7 @@ header[data-testid="stHeader"] { background: transparent; }
   font-weight: 700;
   fill: var(--indigo-dark);
   opacity: 0;
+  transition: fill 0.25s ease;
   animation: fadeIn 0.6s ease forwards;
 }
 .path-label.l1 { animation-delay: 0.8s; }
@@ -285,17 +296,33 @@ header[data-testid="stHeader"] { background: transparent; }
 
 h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif !important; color: var(--ink) !important; letter-spacing: -0.01em; }
 
-/* ---------------- Cards ---------------- */
+/* ---------------- Cards + Glass Sheen ---------------- */
 div[data-testid="stForm"], div[data-testid="stVerticalBlockBorderWrapper"] {
+  position: relative;
+  overflow: hidden;
   background: var(--surface) !important;
   border: 1px solid var(--line) !important;
   border-radius: 18px !important;
   box-shadow: var(--shadow);
-  transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), transform 0.3s var(--ease);
+}
+div[data-testid="stVerticalBlockBorderWrapper"]::before {
+  content: "";
+  position: absolute;
+  top: 0; left: -120%;
+  width: 65%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(79, 70, 229, 0.06), rgba(13, 148, 136, 0.06), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+  transition: left 0.65s var(--ease);
 }
 div[data-testid="stVerticalBlockBorderWrapper"]:hover {
   border-color: var(--line-hover) !important;
   box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+div[data-testid="stVerticalBlockBorderWrapper"]:hover::before {
+  left: 140%;
 }
 
 /* ---------------- Inputs ---------------- */
@@ -446,7 +473,32 @@ div[data-testid="stExpander"] details[open] > div { animation: riseIn 0.45s var(
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none !important; }
 .stTabs [data-baseweb="tab-panel"] { animation: riseIn 0.5s var(--ease) both; }
 
-/* Progress */
+/* Progress + Ribbon */
+.progress-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--indigo-dark);
+  padding: 0.55rem 0.85rem;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(79, 70, 229, 0.08), rgba(13, 148, 136, 0.10));
+  border: 1px solid rgba(79, 70, 229, 0.18);
+  margin-bottom: 0.8rem;
+}
+.ribbon-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65);
+  animation: amberPulse 2s ease-out infinite;
+}
+@keyframes amberPulse {
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
+  75% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+
 .stProgress > div > div > div > div {
   background: linear-gradient(90deg, var(--indigo), var(--teal), var(--amber), var(--indigo)) !important;
   background-size: 250% 100% !important;
@@ -502,6 +554,7 @@ a:hover { background-size: 100% 2px; }
   .hero-pill { font-size: 0.69rem; padding: 0.26rem 0.6rem; }
   .stTabs [data-baseweb="tab"] { padding: 8px 10px; font-size: 0.82rem; }
   div[data-testid="stExpander"]:hover { transform: none; }
+  div[data-testid="stVerticalBlockBorderWrapper"]:hover { transform: none; }
 }
 </style>
 """
@@ -536,18 +589,27 @@ def render_header() -> None:
               <path class="path-draw" pathLength="100"
                 d="M30 214 H90 Q110 214 110 194 V160 Q110 140 130 140 H190 Q210 140 210 120 V86 Q210 66 230 66 H292"/>
 
-              <circle class="node n1" cx="30" cy="214" r="8"/>
-              <circle class="node n2" cx="110" cy="172" r="8"/>
-              <circle class="node n3" cx="160" cy="140" r="8"/>
-              <circle class="node n4" cx="210" cy="104" r="8"/>
-              <circle class="node n5" cx="292" cy="66" r="9"/>
-              <circle class="node-ring" cx="292" cy="66" r="9"/>
-
-              <text class="path-label l1" x="30" y="238" text-anchor="start">Start</text>
-              <text class="path-label l2" x="124" y="176" text-anchor="start">Basics</text>
-              <text class="path-label l3" x="160" y="165" text-anchor="middle">Practice</text>
-              <text class="path-label l4" x="224" y="108" text-anchor="start">Projects</text>
-              <text class="path-label l5" x="292" y="46" text-anchor="end">Mastery</text>
+              <g class="node-group">
+                <circle class="node n1" cx="30" cy="214" r="8"/>
+                <text class="path-label l1" x="30" y="238" text-anchor="start">Start</text>
+              </g>
+              <g class="node-group">
+                <circle class="node n2" cx="110" cy="172" r="8"/>
+                <text class="path-label l2" x="124" y="176" text-anchor="start">Basics</text>
+              </g>
+              <g class="node-group">
+                <circle class="node n3" cx="160" cy="140" r="8"/>
+                <text class="path-label l3" x="160" y="165" text-anchor="middle">Practice</text>
+              </g>
+              <g class="node-group">
+                <circle class="node n4" cx="210" cy="104" r="8"/>
+                <text class="path-label l4" x="224" y="108" text-anchor="start">Projects</text>
+              </g>
+              <g class="node-group">
+                <circle class="node n5" cx="292" cy="66" r="9"/>
+                <circle class="node-ring" cx="292" cy="66" r="9"/>
+                <text class="path-label l5" x="292" y="46" text-anchor="end">Mastery</text>
+              </g>
 
               <circle r="5.5" fill="#f59e0b" stroke="#fff" stroke-width="2">
                 <animateMotion dur="6s" begin="3.4s" repeatCount="indefinite" rotate="auto">
@@ -678,6 +740,11 @@ def render_progress_tab(roadmap: dict) -> None:
     ratio = done / total if total else 0.0
     st.markdown("### Mastery Progress")
     with st.container(border=True):
+        stage = "Ready to start" if done == 0 else ("Mastery achieved" if total and done == total else "Active momentum")
+        st.markdown(
+            f'<div class="progress-ribbon"><span class="ribbon-dot"></span><span>Status: {stage}</span></div>',
+            unsafe_allow_html=True,
+        )
         st.progress(ratio, text=f"{done} of {total} tasks completed ({ratio:.0%})")
         if total and done == total:
             st.success("All milestones completed.")
