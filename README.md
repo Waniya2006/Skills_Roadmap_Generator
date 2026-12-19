@@ -33,15 +33,14 @@ Designed with an **Executive Slate & Brass** aesthetic (`#0B0F17` dark charcoal,
 - **📱 Responsive Modern UI:** Editorial typography (`Fraunces` & `Inter`), subtle topographic contour drift, live radar status indicator, and a sweeping pipeline scanner (`01 Define Goal` → `02 Milestones` → `03 Projects`).
 
 ---
-
 ## 🗂️ Project Structure
 
 ```text
-skillnova_ai/
-├── .streamlit/
-│   ├── config.toml        # Executive Slate & Brass theme configuration
-│   └── secrets.toml       # Local GROQ_API_KEY (excluded from Git)
+Skills_Roadmap_Generator/
+├── .gitignore             # Excludes local secrets and cache files
+├── README.md              # Project documentation
 ├── app.py                 # Streamlit UI, custom CSS, tabs, and state management
+├── config.toml            # Theme configuration
 ├── prompts.py             # System and user prompt templates
-├── utils.py               # Input validation, Groq API client, JSON parser, stats & export
-└── README.md              # Project documentation
+├── requirements.txt       # Python dependencies
+└── utils.py               # Input validation, Groq API client, JSON parser, stats & export
