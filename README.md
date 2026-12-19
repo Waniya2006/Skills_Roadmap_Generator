@@ -8,21 +8,22 @@
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Groq](https://img.shields.io/badge/Powered%20by-Groq%20API-0B0F17?style=for-the-badge)](https://groq.com/)
 
-[🚀 Try Live App](https://skillnova.streamlit.app/) • [✨ Features](#features) • [⚙️ Quick Start](#quick-start)
+[🚀 Try Live App](https://skillnova.streamlit.app/) • [✨ Features](#features)
 
 </div>
 
 ---
 
-##  Overview
+## 📖 Overview
 
-**SkillNova AI** is an interactive web application that generates personalized, milestone-driven learning roadmaps based on your target skill, current experience level, timeline, and daily study hours. 
+**SkillNova AI** is an interactive web application that generates personalized, milestone-driven learning roadmaps based on your target skill, current experience level, timeline, and daily study hours.
 
 Designed with an **Executive Slate & Brass** aesthetic (`#0B0F17` dark charcoal, `#C8A96E` brushed brass accents), it delivers a distraction-free, responsive experience across both **desktop and mobile** devices.
 
 ---
 
-##  Features
+<a id="features"></a>
+## ✨ Features
 
 - **🗺️ Phased Weekly Roadmaps:** Generates structured learning phases with clear goals, weekly topics, estimated study hours, and actionable tasks.
 - **📚 Curated Resources:** Automatically collects and deduplicates learning resources across all weeks, with instant web-search fallback links when no official URL is provided.
@@ -33,7 +34,8 @@ Designed with an **Executive Slate & Brass** aesthetic (`#0B0F17` dark charcoal,
 - **📱 Responsive Modern UI:** Editorial typography (`Fraunces` & `Inter`), subtle topographic contour drift, live radar status indicator, and a sweeping pipeline scanner (`01 Define Goal` → `02 Milestones` → `03 Projects`).
 
 ---
-##  Project Structure
+
+## 🗂️ Project Structure
 
 ```text
 Skills_Roadmap_Generator/
