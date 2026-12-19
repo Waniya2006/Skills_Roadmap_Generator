@@ -1,1 +1,28 @@
+# SkillNova AI — Personal Learning Atlas
 
+Turn any learning goal into a structured, week-by-week roadmap complete with curated resources, mini projects, a capstone project, interactive progress tracking, and Markdown export.
+
+**Live App:** [https://skillnova.streamlit.app/](https://skillnova.streamlit.app/)
+
+## Highlights
+
+- **Executive Slate & Brass UI:** Dark charcoal surface (`#0B0F17`), brushed brass accents (`#C8A96E`), and responsive desktop + mobile layouts.
+- **Subtle Editorial Motion:** Live radar indicator, drifting topographic contour backdrop, and a sweeping pipeline scanner (`01 Define Goal` → `02 Milestones` → `03 Projects`).
+- **AI-Powered Roadmaps:** Generates phased weekly plans via the Groq API (`openai/gpt-oss-120b`) with input validation, JSON normalization, and 1-hour response caching.
+- **Interactive Workspace:**
+  - **Roadmap Tab:** Expandable weekly modules, topics, resources, and task checkboxes.
+  - **Resources Tab:** Deduplicated learning links with automatic web-search fallback.
+  - **Projects Tab:** Mini projects, final capstone project, and study tips.
+  - **Progress Tab:** Overall and per-phase completion bars plus one-click reset.
+- **Markdown Export:** Download your roadmap along with current checkbox states (`[x]` / `[ ]`).
+
+## Project Structure
+
+```text
+skillnova_ai/
+├── .streamlit/
+│   ├── config.toml        # Executive Slate & Brass Streamlit theme
+│   └── secrets.toml       # Local GROQ_API_KEY (do not commit)
+├── app.py                 # Streamlit UI, styling, tabs, and session flow
+├── prompts.py             # System and user prompt builders
+└── utils.py               # Validation, Groq client, parsing, stats, export
