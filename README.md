@@ -4,7 +4,7 @@
 
 An AI-powered learning roadmap web app built with **Streamlit** and **Groq**, designed to transform any skill goal into a clear, milestone-driven study plan with curated resources, hands-on projects, and live progress tracking.
 
-**🚀 [Try the live app here](YOUR_LIVE_APP_URL)**
+**🚀 [Try the live app here](https://skillnova.streamlit.app/)**
 
 ---
 
